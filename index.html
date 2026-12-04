@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Sistem Produksi & LKP - RAI_RAKA OFFICIAL</title>
+  <title>Sistem Produksi & LKP v3.0 - RAI_RAKA OFFICIAL</title>
   
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -14,7 +14,7 @@
   <!-- html2pdf.js for LKP PDF Download -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <!-- Google Fonts Inter -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
   <script>
     tailwind.config = {
@@ -41,27 +41,112 @@
 </head>
 <body class="bg-slate-50 text-slate-900 antialiased pb-20 md:pb-6">
 
-  <!-- CONFIG MODAL (Supabase Setup) -->
-  <div id="configModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-100">
-      <div class="flex items-center gap-3 mb-4 text-brand-600">
-        <i data-lucide="database" class="w-8 h-8"></i>
-        <h3 class="text-xl font-bold text-slate-800">Koneksi Supabase</h3>
+  <!-- CONFIG & BACKUP MODAL -->
+  <div id="configModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 border border-slate-100 my-8 max-h-[90vh] overflow-y-auto space-y-5">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2.5 text-brand-600">
+          <i data-lucide="database" class="w-6 h-6"></i>
+          <div>
+            <h3 class="text-lg font-bold text-slate-800">Pengaturan Database & Cadangan</h3>
+            <p class="text-[11px] text-slate-500">Pilih koneksi Supabase atau gunakan Mode Lokal di perangkat ini.</p>
+          </div>
+        </div>
+        <button onclick="closeConfigModal()" class="p-1 text-slate-400 hover:text-slate-700 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
       </div>
-      <p class="text-xs text-slate-500 mb-4">Masukkan kredensial Supabase Anda untuk menghubungkan aplikasi secara langsung.</p>
+
+      <!-- MODE SWITCH -->
+      <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2">
+        <span class="block text-xs font-bold text-slate-700">MODE PENYIMPANAN DATA:</span>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="setStorageMode('local')" id="btnModeLocal" class="py-2.5 px-3 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1.5">
+            <i data-lucide="hard-drive" class="w-4 h-4"></i> Mode Lokal (Offline)
+          </button>
+          <button type="button" onclick="setStorageMode('supabase')" id="btnModeSupabase" class="py-2.5 px-3 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1.5">
+            <i data-lucide="cloud" class="w-4 h-4"></i> Cloud Supabase
+          </button>
+        </div>
+        <p class="text-[11px] text-slate-500 leading-relaxed">
+          *<strong>Mode Lokal</strong> menyimpan data langsung di browser ini (cocok untuk uji coba tanpa internet/server). Gunakan <strong>Cloud Supabase</strong> jika ingin sinkronisasi antar HP Admin & Produksi.
+        </p>
+      </div>
       
-      <div class="space-y-4">
+      <!-- SUPABASE FORM -->
+      <div id="supabaseConfigFields" class="space-y-3">
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">SUPABASE URL</label>
-          <input type="text" id="supabaseUrlInput" placeholder="https://xxxx.supabase.co" class="w-full text-sm p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">SUPABASE PROJECT URL</label>
+          <input type="text" id="supabaseUrlInput" placeholder="https://xxxx.supabase.co" class="w-full text-sm p-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none">
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">SUPABASE ANON / PUBLISHABLE KEY</label>
-          <input type="password" id="supabaseKeyInput" placeholder="sb_publishable_..." class="w-full text-sm p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none">
+          <input type="password" id="supabaseKeyInput" placeholder="eyJhbGci... atau sb_publishable_..." class="w-full text-sm p-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none">
         </div>
-        <button onclick="saveConfig()" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-3 rounded-xl transition shadow-lg shadow-brand-500/30 flex items-center justify-center gap-2">
-          <i data-lucide="save" class="w-5 h-5"></i> Simpan & Hubungkan
+        <button onclick="saveConfig()" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-2.5 rounded-xl transition shadow-md flex items-center justify-center gap-2 text-xs">
+          <i data-lucide="save" class="w-4 h-4"></i> Simpan & Hubungkan Supabase
         </button>
+
+        <!-- SQL HELPER -->
+        <details class="bg-slate-900 text-slate-200 rounded-xl p-3 text-xs">
+          <summary class="font-bold cursor-pointer text-brand-300 flex items-center justify-between">
+            <span>Lihat Skrip SQL Tabel Supabase Baru (Klik untuk buka)</span>
+          </summary>
+          <div class="mt-2 space-y-2">
+            <p class="text-[11px] text-slate-400">Salin dan jalankan di menu <strong>SQL Editor</strong> pada proyek Supabase baru Anda:</p>
+            <pre id="sqlSetupCode" class="bg-slate-950 p-2.5 rounded-lg overflow-x-auto text-[10px] text-emerald-300 font-mono leading-relaxed">CREATE TABLE production_orders (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  created_at TIMESTAMPTZ DEFAULT now(),
+  id_pesanan TEXT NOT NULL,
+  queue_number TEXT NOT NULL,
+  customer_name TEXT NOT NULL,
+  phone TEXT,
+  deadline_date DATE NOT NULL,
+  order_source TEXT,
+  school_level TEXT,
+  product_type TEXT,
+  fabric_color TEXT,
+  completeness_type TEXT,
+  screen_printing_status TEXT,
+  screen_printing_location TEXT,
+  design_code TEXT,
+  size_s INT DEFAULT 0,
+  size_m INT DEFAULT 0,
+  size_l INT DEFAULT 0,
+  size_xl INT DEFAULT 0,
+  size_2xl INT DEFAULT 0,
+  size_3xl INT DEFAULT 0,
+  size_4xl INT DEFAULT 0,
+  total_unit INT DEFAULT 0,
+  total_pcs_internal INT DEFAULT 0,
+  upah_potong INT DEFAULT 0,
+  upah_jahit INT DEFAULT 0,
+  upah_sablon INT DEFAULT 0,
+  upah_packing INT DEFAULT 0,
+  total_upah_borongan INT DEFAULT 0,
+  notes TEXT,
+  design_images JSONB DEFAULT '[]'::jsonb,
+  status_produksi TEXT DEFAULT 'Antrean Potong'
+);</pre>
+            <button type="button" onclick="copySqlCode()" class="w-full py-1.5 bg-slate-800 hover:bg-slate-700 text-white rounded-lg font-bold text-[11px] flex items-center justify-center gap-1.5">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin Skrip SQL
+            </button>
+          </div>
+        </details>
+      </div>
+
+      <!-- EXPORT / IMPORT BACKUP -->
+      <div class="border-t border-slate-100 pt-4 space-y-2">
+        <span class="block text-xs font-bold text-slate-700">CADANGAN DATA (ANTI-HILANG):</span>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="exportBackupJSON()" class="py-2 px-3 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5">
+            <i data-lucide="download" class="w-4 h-4"></i> Unduh Backup (.json)
+          </button>
+          <label class="py-2 px-3 bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+            <i data-lucide="upload" class="w-4 h-4"></i> Pulihkan Backup
+            <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden">
+          </label>
+        </div>
       </div>
     </div>
   </div>
@@ -76,29 +161,40 @@
         <div>
           <h1 class="font-bold text-base md:text-lg leading-tight flex items-center gap-2">
             RAI_RAKA OFFICIAL
-            <span class="bg-brand-500/20 text-brand-300 text-[10px] font-semibold px-2 py-0.5 rounded-full border border-brand-500/30">PROD v2.0</span>
+            <span class="bg-brand-500/20 text-brand-300 text-[10px] font-semibold px-2 py-0.5 rounded-full border border-brand-500/30">PROD v3.0</span>
           </h1>
-          <p class="text-xs text-slate-400">Sistem Produksi Apparel & LKP Generator</p>
+          <p class="text-xs text-slate-400 flex items-center gap-2">
+            <span>Sistem Produksi & LKP</span>
+            <span>•</span>
+            <span id="wibClockBadge" class="text-slate-300 font-medium">WIB</span>
+          </p>
         </div>
       </div>
 
       <div class="flex items-center gap-2">
-        <button onclick="openConfigModal()" class="p-2 rounded-xl bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 transition" title="Set Kunci Supabase">
-          <i data-lucide="settings" class="w-5 h-5"></i>
+        <span id="connectionStatusBadge" class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Memuat...
+        </span>
+        <button onclick="openConfigModal()" class="p-2 rounded-xl bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 transition flex items-center gap-1.5 text-xs font-semibold" title="Database & Backup">
+          <i data-lucide="settings" class="w-4 h-4"></i>
+          <span class="hidden md:inline">Database</span>
         </button>
       </div>
     </div>
 
     <!-- TABS NAV -->
     <div class="bg-slate-800/80 border-t border-slate-700/50 px-4">
-      <div class="max-w-7xl mx-auto flex gap-2 overflow-x-auto no-scrollbar">
-        <button onclick="switchTab('dashboard')" id="tab-dashboard" class="tab-btn px-4 py-2.5 text-xs md:text-sm font-semibold rounded-t-lg transition flex items-center gap-2 border-b-2 border-brand-500 text-white bg-slate-700/50">
-          <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard Operasional
+      <div class="max-w-7xl mx-auto flex gap-1 md:gap-2 overflow-x-auto no-scrollbar">
+        <button onclick="switchTab('dashboard')" id="tab-dashboard" class="tab-btn px-3.5 py-2.5 text-xs md:text-sm font-semibold rounded-t-lg transition flex items-center gap-2 border-b-2 border-brand-500 text-white bg-slate-700/50 whitespace-nowrap">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Lantai Produksi
         </button>
-        <button onclick="switchTab('input')" id="tab-input" class="tab-btn px-4 py-2.5 text-xs md:text-sm font-semibold rounded-t-lg transition flex items-center gap-2 border-b-2 border-transparent text-slate-400 hover:text-slate-200">
-          <i data-lucide="plus-circle" class="w-4 h-4"></i> Input Pesanan Baru
+        <button onclick="switchTab('input')" id="tab-input" class="tab-btn px-3.5 py-2.5 text-xs md:text-sm font-semibold rounded-t-lg transition flex items-center gap-2 border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i> Input Pesanan
         </button>
-        <button onclick="switchTab('history')" id="tab-history" class="tab-btn px-4 py-2.5 text-xs md:text-sm font-semibold rounded-t-lg transition flex items-center gap-2 border-b-2 border-transparent text-slate-400 hover:text-slate-200">
+        <button onclick="switchTab('wages')" id="tab-wages" class="tab-btn px-3.5 py-2.5 text-xs md:text-sm font-semibold rounded-t-lg transition flex items-center gap-2 border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap">
+          <i data-lucide="wallet" class="w-4 h-4"></i> Rekap Upah (Admin)
+        </button>
+        <button onclick="switchTab('history')" id="tab-history" class="tab-btn px-3.5 py-2.5 text-xs md:text-sm font-semibold rounded-t-lg transition flex items-center gap-2 border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap">
           <i data-lucide="check-circle" class="w-4 h-4"></i> Riwayat Selesai
         </button>
       </div>
@@ -109,12 +205,12 @@
   <main class="max-w-7xl mx-auto p-4 md:p-6">
 
     <!-- TAB 1: DASHBOARD OPERASIONAL -->
-    <div id="view-dashboard" class="tab-content space-y-6">
+    <div id="view-dashboard" class="tab-content space-y-5">
       
       <!-- METRICS GRID -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
         <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold">
+          <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold shrink-0">
             <i data-lucide="shopping-bag" class="w-5 h-5"></i>
           </div>
           <div>
@@ -124,44 +220,78 @@
         </div>
 
         <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-indigo-50 text-brand-600 flex items-center justify-center font-bold">
+          <div class="w-10 h-10 rounded-xl bg-indigo-50 text-brand-600 flex items-center justify-center font-bold shrink-0">
             <i data-lucide="layers" class="w-5 h-5"></i>
           </div>
           <div>
-            <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Total Unit Produksi</p>
-            <h3 id="metric-total-units" class="text-xl font-extrabold text-slate-800">0 stel/pcs</h3>
+            <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Total Unit Aktif</p>
+            <h3 id="metric-total-units" class="text-xl font-extrabold text-slate-800">0 unit</h3>
           </div>
         </div>
 
         <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold">
-            <i data-lucide="clock" class="w-5 h-5"></i>
+          <div class="w-10 h-10 rounded-xl bg-red-50 text-red-600 flex items-center justify-center font-bold shrink-0">
+            <i data-lucide="alert-triangle" class="w-5 h-5"></i>
           </div>
           <div>
-            <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Mendekati Deadline</p>
-            <h3 id="metric-urgent-orders" class="text-xl font-extrabold text-amber-600">0</h3>
+            <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Kritis (H-0 s/d H-2)</p>
+            <h3 id="metric-urgent-orders" class="text-xl font-extrabold text-red-600">0</h3>
           </div>
         </div>
 
         <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
-            <i data-lucide="wallet" class="w-5 h-5"></i>
+          <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center font-bold shrink-0">
+            <i data-lucide="sparkles" class="w-5 h-5"></i>
           </div>
           <div>
-            <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Est. Upah Borongan</p>
-            <h3 id="metric-labor-cost" class="text-lg font-bold text-emerald-700">Rp 0</h3>
+            <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Antrean Sablon</p>
+            <h3 id="metric-sablon-orders" class="text-xl font-extrabold text-purple-700">0</h3>
           </div>
         </div>
       </div>
 
+      <!-- SEARCH & FILTER BAR -->
+      <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200/80 grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center">
+        <div class="md:col-span-5 relative">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input type="text" id="searchInput" oninput="renderDashboard()" placeholder="Cari sekolah, #antrean, warna kain, kode screen..." class="w-full text-xs pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none">
+        </div>
+        <div class="md:col-span-3">
+          <select id="filterMarketplace" onchange="renderDashboard()" class="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none font-medium text-slate-700">
+            <option value="ALL">Semua Marketplace / Toko</option>
+            <option value="Shopee">Shopee</option>
+            <option value="Tokopedia">Tokopedia</option>
+            <option value="TikTok Shop">TikTok Shop</option>
+            <option value="WhatsApp">WhatsApp</option>
+            <option value="Offline">Offline / Toko</option>
+          </select>
+        </div>
+        <div class="md:col-span-2">
+          <select id="filterSablon" onchange="renderDashboard()" class="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none font-medium text-slate-700">
+            <option value="ALL">Sablon & Polos</option>
+            <option value="Sablon">Ada Sablon</option>
+            <option value="Tanpa Sablon">Tanpa Sablon</option>
+          </select>
+        </div>
+        <div class="md:col-span-2">
+          <select id="filterUrgency" onchange="renderDashboard()" class="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none font-medium text-slate-700">
+            <option value="ALL">Semua Waktu</option>
+            <option value="URGENT">Prioritas H-0 s/d H-2</option>
+          </select>
+        </div>
+      </div>
+
       <!-- KANBAN BOARD / PIPELINE STAGES -->
-      <div class="space-y-4">
-        <div class="flex items-center justify-between">
-          <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
-            <i data-lucide="kanban" class="w-5 h-5 text-brand-600"></i> Lantai Produksi (Kanban Board)
-          </h2>
+      <div class="space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+              <i data-lucide="kanban" class="w-5 h-5 text-brand-600"></i> Papan Alur Produksi (Urut Deadline Terdekat)
+            </h2>
+            <p class="text-[11px] text-slate-500">Aturan baku: Pesanan sablon wajib selesai <strong>Jahit H-2</strong> &amp; selesai <strong>Sablon H-1</strong>. Pesanan polos langsung ke Packing.</p>
+          </div>
           <button onclick="fetchOrders()" class="text-xs bg-slate-200 hover:bg-slate-300 text-slate-700 px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 transition">
-            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Refresh Data
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Refresh
           </button>
         </div>
 
@@ -169,10 +299,10 @@
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           
           <!-- STAGE 1: ANTREAN POTONG -->
-          <div class="bg-slate-100/70 p-3.5 rounded-2xl border border-slate-200/80 flex flex-col min-h-[450px]">
+          <div class="bg-slate-100/80 p-3 rounded-2xl border border-slate-200/80 flex flex-col min-h-[450px]">
             <div class="flex items-center justify-between mb-3 px-1">
               <span class="font-bold text-xs uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-                <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> 1. Antrean Potong
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> 1. Gudang &amp; Potong
               </span>
               <span id="count-potong" class="bg-amber-100 text-amber-800 text-xs font-bold px-2 py-0.5 rounded-full">0</span>
             </div>
@@ -180,10 +310,10 @@
           </div>
 
           <!-- STAGE 2: PROSES JAHIT -->
-          <div class="bg-slate-100/70 p-3.5 rounded-2xl border border-slate-200/80 flex flex-col min-h-[450px]">
+          <div class="bg-slate-100/80 p-3 rounded-2xl border border-slate-200/80 flex flex-col min-h-[450px]">
             <div class="flex items-center justify-between mb-3 px-1">
               <span class="font-bold text-xs uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-                <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span> 2. Proses Jahit
+                <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span> 2. Proses Jahit (Target H-2)
               </span>
               <span id="count-jahit" class="bg-blue-100 text-blue-800 text-xs font-bold px-2 py-0.5 rounded-full">0</span>
             </div>
@@ -191,10 +321,10 @@
           </div>
 
           <!-- STAGE 3: PROSES SABLON -->
-          <div class="bg-slate-100/70 p-3.5 rounded-2xl border border-slate-200/80 flex flex-col min-h-[450px]">
+          <div class="bg-slate-100/80 p-3 rounded-2xl border border-slate-200/80 flex flex-col min-h-[450px]">
             <div class="flex items-center justify-between mb-3 px-1">
               <span class="font-bold text-xs uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-                <span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span> 3. Proses Sablon
+                <span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span> 3. Proses Sablon (Target H-1)
               </span>
               <span id="count-sablon" class="bg-purple-100 text-purple-800 text-xs font-bold px-2 py-0.5 rounded-full">0</span>
             </div>
@@ -202,10 +332,10 @@
           </div>
 
           <!-- STAGE 4: PROSES PACKING -->
-          <div class="bg-slate-100/70 p-3.5 rounded-2xl border border-slate-200/80 flex flex-col min-h-[450px]">
+          <div class="bg-slate-100/80 p-3 rounded-2xl border border-slate-200/80 flex flex-col min-h-[450px]">
             <div class="flex items-center justify-between mb-3 px-1">
               <span class="font-bold text-xs uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> 4. Proses Packing
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> 4. QC &amp; Packing (Kirim H-0)
               </span>
               <span id="count-packing" class="bg-emerald-100 text-emerald-800 text-xs font-bold px-2 py-0.5 rounded-full">0</span>
             </div>
@@ -223,12 +353,12 @@
         <div class="flex items-center justify-between mb-6 pb-4 border-b border-slate-100">
           <div>
             <h2 class="text-lg font-bold text-slate-800">Form Input Order Produksi</h2>
-            <p class="text-xs text-slate-500">Isi spesifikasi pesanan. Sistem menghitung otomatis upah borongan worker.</p>
+            <p class="text-xs text-slate-500">Lengkapi data kain &amp; deadline. Jadwal H-2 Jahit &amp; H-1 Sablon dihitung otomatis.</p>
           </div>
           <div class="text-right">
             <span class="text-[10px] text-slate-400 font-bold block uppercase">No. Antrean Otomatis</span>
             <div class="flex items-center gap-1">
-              <input type="text" id="autoQueueInput" readonly value="Memuat..." class="w-20 bg-slate-100 font-black text-brand-600 text-center px-2 py-1 rounded-lg border border-slate-200 text-sm">
+              <input type="text" id="autoQueueInput" readonly value="001" class="w-20 bg-slate-100 font-black text-brand-600 text-center px-2 py-1 rounded-lg border border-slate-200 text-sm">
               <button type="button" onclick="generateAutoQueueNumber()" title="Refresh No. Antrean" class="p-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg text-slate-600">
                 <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
               </button>
@@ -242,7 +372,7 @@
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">NAMA PEMESAN / SEKOLAH <span class="text-red-500">*</span></label>
-              <input type="text" id="customer_name" required placeholder="Contoh: SD Negeri 1 Tasikmalaya" class="w-full text-sm p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none">
+              <input type="text" id="customer_name" required placeholder="Contoh: SDN 1 Sukahening / Toko Budi" class="w-full text-sm p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none">
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">NO. TELEPON / WHATSAPP</label>
@@ -253,16 +383,16 @@
           <!-- ROW 2: TANGGAL & SUMBER -->
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">DEADLINE SELESAI <span class="text-red-500">*</span></label>
-              <input type="date" id="deadline_date" required class="w-full text-sm p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none">
+              <label class="block text-xs font-bold text-slate-700 mb-1">BATAS KIRIM / DEADLINE <span class="text-red-500">*</span></label>
+              <input type="date" id="deadline_date" required onchange="updateDeadlineMilestonePreview()" class="w-full text-sm p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none">
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">SUMBER ORDER</label>
+              <label class="block text-xs font-bold text-slate-700 mb-1">SUMBER MARKETPLACE / TOKO</label>
               <select id="order_source" class="w-full text-sm p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none bg-white">
-                <option value="WhatsApp">WhatsApp</option>
                 <option value="Shopee">Shopee</option>
                 <option value="Tokopedia">Tokopedia</option>
                 <option value="TikTok Shop">TikTok Shop</option>
+                <option value="WhatsApp">WhatsApp</option>
                 <option value="Offline">Offline / Toko</option>
               </select>
             </div>
@@ -279,11 +409,22 @@
             </div>
           </div>
 
-          <!-- ROW 3: SPESIFIKASI PRODUK & SABLON -->
+          <!-- PREVIEW MILESTONE H-2 & H-1 -->
+          <div id="milestonePreviewBox" class="bg-indigo-50/70 border border-indigo-200/80 rounded-xl p-3 text-xs flex flex-wrap gap-4 justify-between items-center text-indigo-950">
+            <div><span class="text-indigo-600 font-bold">Target Jahit Selesai (H-2):</span> <strong id="prev-h2">-</strong></div>
+            <div><span class="text-purple-600 font-bold">Target Sablon Selesai (H-1):</span> <strong id="prev-h1">-</strong></div>
+            <div><span class="text-red-600 font-bold">Wajib Kirim (H-0):</span> <strong id="prev-h0">-</strong></div>
+          </div>
+
+          <!-- ROW 3: SPESIFIKASI PRODUK & KAIN -->
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">JENIS PRODUK</label>
-              <input type="text" id="product_type" value="Seragam Olahraga" placeholder="Seragam Olahraga, Kemeja..." class="w-full text-sm p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none">
+              <input type="text" id="product_type" value="Seragam Olahraga" placeholder="Seragam Olahraga, Kaos..." class="w-full text-sm p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">JENIS &amp; WARNA KAIN <span class="text-red-500">*</span></label>
+              <input type="text" id="fabric_color" required placeholder="Contoh: PE Double Merah - Putih" class="w-full text-sm p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none">
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">KELENGKAPAN</label>
@@ -293,23 +434,29 @@
                 <option value="Celana Saja">Celana Saja</option>
               </select>
             </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">STATUS SABLON</label>
-              <select id="screen_printing_status" onchange="toggleSablonLocation()" class="w-full text-sm p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none bg-white">
-                <option value="Sablon">Ada Sablon</option>
-                <option value="Tanpa Sablon">Tanpa Sablon</option>
-              </select>
-            </div>
           </div>
 
-          <!-- LOKASI SABLON -->
-          <div id="sablonLocationContainer">
-            <label class="block text-xs font-bold text-slate-700 mb-1">LOKASI SABLON</label>
-            <select id="screen_printing_location" onchange="calculateLaborFees()" class="w-full text-sm p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none bg-white">
-              <option value="Baju & Celana">Baju & Celana (2 Lokasi)</option>
-              <option value="Baju Saja">Baju Saja (1 Lokasi)</option>
-              <option value="Celana Saja">Celana Saja (1 Lokasi)</option>
-            </select>
+          <!-- ROW 4: SABLON & KODE SCREEN -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">JALUR PRODUKSI (SABLON)</label>
+              <select id="screen_printing_status" onchange="toggleSablonLocation()" class="w-full text-sm p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none bg-white font-semibold">
+                <option value="Sablon">Ada Sablon (4 Tahap)</option>
+                <option value="Tanpa Sablon">Tanpa Sablon (Langsung Packing)</option>
+              </select>
+            </div>
+            <div id="sablonLocationContainer">
+              <label class="block text-xs font-bold text-slate-700 mb-1">LOKASI SABLON</label>
+              <select id="screen_printing_location" onchange="calculateLaborFees()" class="w-full text-sm p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none bg-white">
+                <option value="Baju & Celana">Baju &amp; Celana (2 Lokasi)</option>
+                <option value="Baju Saja">Baju Saja (1 Lokasi)</option>
+                <option value="Celana Saja">Celana Saja (1 Lokasi)</option>
+              </select>
+            </div>
+            <div id="designCodeContainer">
+              <label class="block text-xs font-bold text-slate-700 mb-1">KODE DESAIN / SCREEN</label>
+              <input type="text" id="design_code" placeholder="Contoh: SCR-04 / Logo Dada" class="w-full text-sm p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none">
+            </div>
           </div>
 
           <!-- QUANTITY MATRIX (S, M, L, XL, 2XL, 3XL, 4XL) -->
@@ -347,7 +494,7 @@
             </div>
           </div>
 
-          <!-- SUMMARY & ESTIMASI UPAH WORKER -->
+          <!-- SUMMARY & ESTIMASI UPAH WORKER (HANYA TAMPIL DI ADMIN) -->
           <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
             <div class="flex justify-between text-xs text-slate-600">
               <span>Total Unit Pemesanan:</span>
@@ -358,14 +505,14 @@
               <span id="preview-total-pcs" class="font-bold text-slate-900">0 pcs</span>
             </div>
             <div class="border-t border-slate-200 pt-2 flex justify-between text-xs font-bold text-brand-700">
-              <span>Estimasi Total Upah Borongan Worker:</span>
+              <span>Estimasi Upah Borongan (Catatan Admin — Tidak Tercetak di LKP):</span>
               <span id="preview-total-upah">Rp 0</span>
             </div>
           </div>
 
           <!-- DESAIN / MOCKUP UPLOAD -->
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">UNGGAH DESAIN / DESKRIPSI (Maks 2 Foto)</label>
+            <label class="block text-xs font-bold text-slate-700 mb-1">UNGGAH FOTO DESAIN / MOCKUP (Maks 2 Foto)</label>
             <input type="file" id="design_files" accept="image/*" multiple onchange="handleImageUpload(event)" class="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-brand-50 file:text-brand-700 hover:file:bg-brand-100">
             <div id="imagePreviewContainer" class="flex gap-2 mt-2"></div>
           </div>
@@ -373,26 +520,70 @@
           <!-- CATATAN KHUSUS -->
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">CATATAN PRODUKSI KHUSUS</label>
-            <textarea id="notes" rows="2" placeholder="Catatan bahan, sablon, atau instruksi khusus jahit..." class="w-full text-sm p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none"></textarea>
+            <textarea id="notes" rows="2" placeholder="Catatan warna rib/kerah, posisi sablon, atau instruksi khusus..." class="w-full text-sm p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none"></textarea>
           </div>
 
           <!-- SUBMIT BUTTON -->
           <button type="submit" id="btnSubmitOrder" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-extrabold py-3.5 rounded-xl transition shadow-lg shadow-brand-500/30 flex items-center justify-center gap-2">
-            <i data-lucide="check-circle-2" class="w-5 h-5"></i> Simpan Order & Masukkan Antrean
+            <i data-lucide="check-circle-2" class="w-5 h-5"></i> Simpan Order &amp; Masukkan Antrean
           </button>
         </form>
 
       </div>
     </div>
 
-    <!-- TAB 3: RIWAYAT PESANAN SELESAI -->
+    <!-- TAB 3: REKAP UPAH & LAPORAN ADMIN -->
+    <div id="view-wages" class="tab-content hidden space-y-5">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="text-base font-bold text-slate-800">Rekap Upah Borongan &amp; Beban Produksi (Khusus Admin)</h2>
+          <p class="text-xs text-slate-500">Data finansial ini dipisahkan dari Lembar Kerja Produksi (LKP) pekerja lapangan.</p>
+        </div>
+        <div class="flex gap-3">
+          <div class="bg-emerald-50 border border-emerald-200 px-4 py-2 rounded-xl text-right">
+            <span class="block text-[10px] font-bold text-emerald-700 uppercase">Total Upah Order Aktif</span>
+            <span id="wages-active-total" class="text-base font-black text-emerald-800">Rp 0</span>
+          </div>
+          <div class="bg-slate-100 border border-slate-200 px-4 py-2 rounded-xl text-right">
+            <span class="block text-[10px] font-bold text-slate-500 uppercase">Total Upah Order Selesai</span>
+            <span id="wages-done-total" class="text-base font-black text-slate-800">Rp 0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-900 text-white uppercase text-[11px]">
+              <tr>
+                <th class="p-3">Antrean</th>
+                <th class="p-3">Pemesan / Toko</th>
+                <th class="p-3">Status</th>
+                <th class="p-3 text-right">Unit / PCS</th>
+                <th class="p-3 text-right">Potong</th>
+                <th class="p-3 text-right">Jahit</th>
+                <th class="p-3 text-right">Sablon</th>
+                <th class="p-3 text-right">Packing</th>
+                <th class="p-3 text-right bg-slate-800">Total Upah</th>
+              </tr>
+            </thead>
+            <tbody id="wagesTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: RIWAYAT PESANAN SELESAI -->
     <div id="view-history" class="tab-content hidden space-y-4">
-      <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-base font-bold text-slate-800">Riwayat Pekerjaan Selesai</h2>
           <p class="text-xs text-slate-500">Daftar pesanan yang telah menyelesaikan seluruh tahapan produksi.</p>
         </div>
-        <span id="history-count-badge" class="bg-emerald-100 text-emerald-800 font-bold text-xs px-3 py-1 rounded-full">0 Selesai</span>
+        <div class="flex items-center gap-2">
+          <input type="text" id="historySearchInput" oninput="renderHistory()" placeholder="Cari riwayat pesanan..." class="text-xs px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-brand-500">
+          <span id="history-count-badge" class="bg-emerald-100 text-emerald-800 font-bold text-xs px-3 py-1.5 rounded-full whitespace-nowrap">0 Selesai</span>
+        </div>
       </div>
 
       <div id="history-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
@@ -405,7 +596,7 @@
     <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
       <div class="p-4 bg-slate-900 text-white flex justify-between items-center">
         <h3 class="font-bold text-sm flex items-center gap-2">
-          <i data-lucide="printer" class="w-4 h-4 text-brand-400"></i> Pratinjau Lembar Kerja Produksi (LKP)
+          <i data-lucide="printer" class="w-4 h-4 text-brand-400"></i> Pratinjau Lembar Kerja Produksi (LKP Pekerja)
         </h3>
         <button onclick="closeLkpModal()" class="text-slate-400 hover:text-white p-1">
           <i data-lucide="x" class="w-5 h-5"></i>
@@ -415,7 +606,10 @@
       <div class="p-6 overflow-y-auto flex-1 bg-white" id="lkp-print-area"></div>
 
       <div class="p-4 bg-slate-100 border-t border-slate-200 flex justify-end gap-2">
-        <button onclick="closeLkpModal()" class="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-200 rounded-xl">Batal</button>
+        <button onclick="closeLkpModal()" class="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-200 rounded-xl">Tutup</button>
+        <button onclick="window.print()" class="px-4 py-2 text-xs font-bold bg-slate-800 hover:bg-slate-900 text-white rounded-xl shadow flex items-center gap-1.5">
+          <i data-lucide="printer" class="w-4 h-4"></i> Print Langsung
+        </button>
         <button onclick="downloadLkpPDF()" class="px-4 py-2 text-xs font-bold bg-brand-600 hover:bg-brand-700 text-white rounded-xl shadow flex items-center gap-1.5">
           <i data-lucide="download" class="w-4 h-4"></i> Download PDF A4
         </button>
@@ -457,26 +651,26 @@
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">DEADLINE <span class="text-red-500">*</span></label>
+            <label class="block text-xs font-bold text-slate-700 mb-1">DEADLINE KIRIM <span class="text-red-500">*</span></label>
             <input type="date" id="edit_deadline_date" required class="w-full text-sm p-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none">
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">TAHAP / STATUS PRODUKSI</label>
             <select id="edit_status_produksi" class="w-full text-sm p-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none bg-white font-semibold text-brand-700">
-              <option value="Antrean Potong">1. Antrean Potong</option>
+              <option value="Antrean Potong">1. Gudang &amp; Potong</option>
               <option value="Proses Jahit">2. Proses Jahit</option>
               <option value="Proses Sablon">3. Proses Sablon</option>
-              <option value="Proses Packing">4. Proses Packing</option>
+              <option value="Proses Packing">4. QC &amp; Packing</option>
               <option value="Selesai">5. Selesai</option>
             </select>
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">SUMBER ORDER</label>
             <select id="edit_order_source" class="w-full text-sm p-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none bg-white">
-              <option value="WhatsApp">WhatsApp</option>
               <option value="Shopee">Shopee</option>
               <option value="Tokopedia">Tokopedia</option>
               <option value="TikTok Shop">TikTok Shop</option>
+              <option value="WhatsApp">WhatsApp</option>
               <option value="Offline">Offline / Toko</option>
             </select>
           </div>
@@ -495,6 +689,10 @@
             </select>
           </div>
           <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">JENIS &amp; WARNA KAIN</label>
+            <input type="text" id="edit_fabric_color" class="w-full text-sm p-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none">
+          </div>
+          <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">KELENGKAPAN</label>
             <select id="edit_completeness_type" onchange="calculateEditLaborFees()" class="w-full text-sm p-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none bg-white">
               <option value="Satu Stel">Satu Stel (Baju + Celana)</option>
@@ -502,6 +700,9 @@
               <option value="Celana Saja">Celana Saja</option>
             </select>
           </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">STATUS SABLON</label>
             <select id="edit_screen_printing_status" onchange="toggleEditSablonLocation()" class="w-full text-sm p-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none bg-white">
@@ -509,15 +710,18 @@
               <option value="Tanpa Sablon">Tanpa Sablon</option>
             </select>
           </div>
-        </div>
-
-        <div id="editSablonLocationContainer">
-          <label class="block text-xs font-bold text-slate-700 mb-1">LOKASI SABLON</label>
-          <select id="edit_screen_printing_location" onchange="calculateEditLaborFees()" class="w-full text-sm p-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none bg-white">
-            <option value="Baju & Celana">Baju & Celana (2 Lokasi)</option>
-            <option value="Baju Saja">Baju Saja (1 Lokasi)</option>
-            <option value="Celana Saja">Celana Saja (1 Lokasi)</option>
-          </select>
+          <div id="editSablonLocationContainer">
+            <label class="block text-xs font-bold text-slate-700 mb-1">LOKASI SABLON</label>
+            <select id="edit_screen_printing_location" onchange="calculateEditLaborFees()" class="w-full text-sm p-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none bg-white">
+              <option value="Baju & Celana">Baju &amp; Celana (2 Lokasi)</option>
+              <option value="Baju Saja">Baju Saja (1 Lokasi)</option>
+              <option value="Celana Saja">Celana Saja (1 Lokasi)</option>
+            </select>
+          </div>
+          <div id="editDesignCodeContainer">
+            <label class="block text-xs font-bold text-slate-700 mb-1">KODE DESAIN / SCREEN</label>
+            <input type="text" id="edit_design_code" class="w-full text-sm p-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none">
+          </div>
         </div>
 
         <div>
@@ -588,7 +792,7 @@
       </div>
       <div>
         <h3 class="text-base font-bold text-slate-800">Hapus Pesanan Ini?</h3>
-        <p id="deleteTargetText" class="text-xs text-slate-500 mt-1">Data pesanan akan dihapus secara permanen dari database Supabase.</p>
+        <p id="deleteTargetText" class="text-xs text-slate-500 mt-1">Data pesanan akan dihapus secara permanen.</p>
       </div>
       <div class="flex gap-2 pt-2">
         <button onclick="closeDeleteModal()" class="w-1/2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl transition text-xs">Batal</button>
@@ -604,39 +808,184 @@
 
   <!-- JAVASCRIPT LOGIC -->
   <script>
-    // PRESET SUPABASE CREDENTIALS (RAI_RAKA)
-    const DEFAULT_SUPABASE_URL = "https://drnhcsnerzouwvmjyytr.supabase.co";
-    const DEFAULT_SUPABASE_KEY = "sb_publishable_p4yEr_blk1OB7tbJA1wWfQ_IdKYxqHB";
+    const LOCAL_ORDERS_KEY = "rr_local_production_orders_v3";
+    const STORAGE_MODE_KEY = "rr_storage_mode_v3";
 
+    let storageMode = localStorage.getItem(STORAGE_MODE_KEY) || "local";
     let supabaseClient = null;
     let currentOrders = [];
-    let base64Images = []; // Digunakan hanya untuk preview di UI jika diperlukan
-    let rawImageFiles = []; // BARU: Menyimpan file gambar asli untuk diunggah ke storage
+    let base64Images = [];
+    let rawImageFiles = [];
     let currentLkpOrder = null;
     let deleteTargetId = null;
 
+    // --- ZONA WAKTU WIB (ASIA/JAKARTA) HELPERS ---
+    function getTodayWIB() {
+      return new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Jakarta',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+      }).format(new Date());
+    }
+
+    function addDaysToDateStr(dateStr, days) {
+      if (!dateStr) return "-";
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d + days));
+      return dt.toISOString().split('T')[0];
+    }
+
+    function formatDateIndo(dateStr) {
+      if (!dateStr || dateStr === "-") return "-";
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const months = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agt", "Sep", "Okt", "Nov", "Des"];
+      return `${String(d).padStart(2, '0')} ${months[m - 1]} ${y}`;
+    }
+
+    function diffDaysWIB(targetDateStr) {
+      if (!targetDateStr) return 999;
+      const todayStr = getTodayWIB();
+      const [ty, tm, td] = todayStr.split('-').map(Number);
+      const [dy, dm, dd] = targetDateStr.split('-').map(Number);
+      const utcToday = Date.UTC(ty, tm - 1, td);
+      const utcTarget = Date.UTC(dy, dm - 1, dd);
+      return Math.round((utcTarget - utcToday) / 86400000);
+    }
+
+    function getDeadlineStatus(order) {
+      const diff = diffDaysWIB(order.deadline_date);
+      const isSablon = order.screen_printing_status === "Sablon";
+      const stage = order.status_produksi;
+
+      if (diff < 0) {
+        return {
+          diff,
+          isCritical: true,
+          badgeText: `TERLAMBAT ${Math.abs(diff)} HARI`,
+          badgeClass: "bg-red-600 text-white",
+          cardBorder: "border-red-400 ring-1 ring-red-200",
+          alertMsg: "Segera selesaikan & kirim hari ini!"
+        };
+      }
+      if (diff === 0) {
+        return {
+          diff,
+          isCritical: true,
+          badgeText: "KIRIM HARI INI (H-0)",
+          badgeClass: "bg-red-600 text-white",
+          cardBorder: "border-red-400 ring-1 ring-red-200",
+          alertMsg: stage !== "Proses Packing" ? "BAHAYA: Belum masuk tahap Packing!" : "Wajib diserahkan ke kurir hari ini."
+        };
+      }
+      if (diff === 1) {
+        if (isSablon && (stage === "Antrean Potong" || stage === "Proses Jahit")) {
+          return {
+            diff,
+            isCritical: true,
+            badgeText: "H-1 • TELAT SABLON!",
+            badgeClass: "bg-red-600 text-white",
+            cardBorder: "border-red-400",
+            alertMsg: "Besok kirim! Wajib kebut Jahit & Sablon hari ini."
+          };
+        }
+        if (isSablon && stage === "Proses Sablon") {
+          return {
+            diff,
+            isCritical: true,
+            badgeText: "H-1 • DEADLINE SABLON",
+            badgeClass: "bg-amber-500 text-white",
+            cardBorder: "border-amber-400",
+            alertMsg: "Wajib selesai sablon hari ini agar tinta kering."
+          };
+        }
+        return {
+          diff,
+          isCritical: true,
+          badgeText: "H-1 • BESOK KIRIM",
+          badgeClass: "bg-amber-500 text-white",
+          cardBorder: "border-amber-400",
+          alertMsg: "Pastikan selesai QC & Packing hari ini."
+        };
+      }
+      if (diff === 2) {
+        if (isSablon && (stage === "Antrean Potong" || stage === "Proses Jahit")) {
+          return {
+            diff,
+            isCritical: true,
+            badgeText: "H-2 • TARGET JAHIT HARI INI",
+            badgeClass: "bg-amber-500 text-white",
+            cardBorder: "border-amber-300",
+            alertMsg: "Wajib selesai jahit hari ini agar besok masuk sablon."
+          };
+        }
+        return {
+          diff,
+          isCritical: true,
+          badgeText: "H-2 • ON TRACK",
+          badgeClass: "bg-blue-100 text-blue-800",
+          cardBorder: "border-slate-200",
+          alertMsg: ""
+        };
+      }
+      return {
+        diff,
+        isCritical: false,
+        badgeText: `H-${diff} • AMAN`,
+        badgeClass: "bg-emerald-100 text-emerald-800",
+        cardBorder: "border-slate-200/90",
+        alertMsg: ""
+      };
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // --- INISIALISASI APLIKASI ---
     document.addEventListener("DOMContentLoaded", () => {
       lucide.createIcons();
-      initSupabase();
-      const defaultDate = new Date();
-      defaultDate.setDate(defaultDate.getDate() + 7);
-      document.getElementById("deadline_date").value = defaultDate.toISOString().split('T')[0];
+      updateWibClock();
+      setInterval(updateWibClock, 30000);
+
+      const defaultDeadline = addDaysToDateStr(getTodayWIB(), 5);
+      document.getElementById("deadline_date").value = defaultDeadline;
+      updateDeadlineMilestonePreview();
+      toggleSablonLocation();
+
+      initDatabase();
     });
+
+    function updateWibClock() {
+      const nowWIB = new Intl.DateTimeFormat('id-ID', {
+        timeZone: 'Asia/Jakarta',
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      }).format(new Date());
+      document.getElementById("wibClockBadge").innerText = `${nowWIB} WIB`;
+    }
 
     function showToast(message, type = "info") {
       const container = document.getElementById("toastContainer");
       const toast = document.createElement("div");
-      
       const bgColors = {
         success: "bg-slate-900 border-emerald-500 text-white",
         error: "bg-slate-900 border-red-500 text-white",
         info: "bg-slate-900 border-brand-500 text-white"
       };
-
       const icons = {
-        success: `<i data-lucide="check-circle" class="w-5 h-5 text-emerald-400"></i>`,
-        error: `<i data-lucide="alert-circle" class="w-5 h-5 text-red-400"></i>`,
-        info: `<i data-lucide="info" class="w-5 h-5 text-brand-400"></i>`
+        success: `<i data-lucide="check-circle" class="w-5 h-5 text-emerald-400 shrink-0"></i>`,
+        error: `<i data-lucide="alert-circle" class="w-5 h-5 text-red-400 shrink-0"></i>`,
+        info: `<i data-lucide="info" class="w-5 h-5 text-brand-400 shrink-0"></i>`
       };
 
       toast.className = `p-3.5 rounded-xl border-l-4 shadow-xl flex items-center gap-3 text-xs font-semibold ${bgColors[type] || bgColors.info} transition-all duration-300 transform translate-y-2 opacity-0`;
@@ -645,58 +994,162 @@
       container.appendChild(toast);
       lucide.createIcons();
 
-      setTimeout(() => {
-        toast.classList.remove("translate-y-2", "opacity-0");
-      }, 10);
-
+      setTimeout(() => toast.classList.remove("translate-y-2", "opacity-0"), 10);
       setTimeout(() => {
         toast.classList.add("opacity-0", "translate-y-2");
         setTimeout(() => toast.remove(), 300);
       }, 3500);
     }
 
-    function initSupabase() {
-      const cachedKey = localStorage.getItem("rr_supabase_key");
-      if (cachedKey && (cachedKey.includes("...") || !cachedKey.includes("sb_publishable_"))) {
-        localStorage.removeItem("rr_supabase_url");
-        localStorage.removeItem("rr_supabase_key");
-      }
+    // --- DATABASE & STORAGE MODE MANAGEMENT ---
+    async function initDatabase() {
+      updateConnectionBadge();
 
-      const url = localStorage.getItem("rr_supabase_url") || DEFAULT_SUPABASE_URL;
-      const key = localStorage.getItem("rr_supabase_key") || DEFAULT_SUPABASE_KEY;
-
-      if (url && key) {
+      if (storageMode === "supabase") {
+        const url = localStorage.getItem("rr_supabase_url") || "";
+        const key = localStorage.getItem("rr_supabase_key") || "";
+        if (!url || !key) {
+          storageMode = "local";
+          localStorage.setItem(STORAGE_MODE_KEY, "local");
+          updateConnectionBadge();
+          await fetchOrders();
+          return;
+        }
         try {
           supabaseClient = supabase.createClient(url, key);
-          fetchOrders();
-          generateAutoQueueNumber();
+          await fetchOrders();
         } catch (err) {
-          console.error("Gagal menginisialisasi Supabase Client:", err);
-          openConfigModal();
+          console.warn("Supabase gagal terhubung, beralih ke Mode Lokal:", err);
+          storageMode = "local";
+          localStorage.setItem(STORAGE_MODE_KEY, "local");
+          updateConnectionBadge();
+          showToast("Supabase tidak terjangkau. Dialihkan ke Mode Lokal.", "info");
+          await fetchOrders();
         }
       } else {
-        openConfigModal();
+        await fetchOrders();
+      }
+      generateAutoQueueNumber();
+    }
+
+    function updateConnectionBadge() {
+      const badge = document.getElementById("connectionStatusBadge");
+      badge.classList.remove("hidden");
+      if (storageMode === "supabase") {
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Cloud Supabase`;
+      } else {
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span> Mode Lokal (Browser)`;
       }
     }
 
     function openConfigModal() {
-      document.getElementById("supabaseUrlInput").value = localStorage.getItem("rr_supabase_url") || DEFAULT_SUPABASE_URL;
-      document.getElementById("supabaseKeyInput").value = localStorage.getItem("rr_supabase_key") || DEFAULT_SUPABASE_KEY;
+      document.getElementById("supabaseUrlInput").value = localStorage.getItem("rr_supabase_url") || "";
+      document.getElementById("supabaseKeyInput").value = localStorage.getItem("rr_supabase_key") || "";
+      updateModeButtonsUI();
       document.getElementById("configModal").classList.remove("hidden");
+    }
+
+    function closeConfigModal() {
+      document.getElementById("configModal").classList.add("hidden");
+    }
+
+    function setStorageMode(mode) {
+      storageMode = mode;
+      localStorage.setItem(STORAGE_MODE_KEY, mode);
+      updateModeButtonsUI();
+      if (mode === "local") {
+        supabaseClient = null;
+        updateConnectionBadge();
+        fetchOrders();
+        showToast("Berhasil beralih ke Mode Lokal (Browser).", "success");
+      }
+    }
+
+    function updateModeButtonsUI() {
+      const btnLocal = document.getElementById("btnModeLocal");
+      const btnSupa = document.getElementById("btnModeSupabase");
+      const supaFields = document.getElementById("supabaseConfigFields");
+
+      if (storageMode === "local") {
+        btnLocal.className = "py-2.5 px-3 rounded-xl text-xs font-bold border-2 border-brand-600 bg-brand-50 text-brand-700 flex items-center justify-center gap-1.5";
+        btnSupa.className = "py-2.5 px-3 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600 flex items-center justify-center gap-1.5";
+        supaFields.classList.add("opacity-60");
+      } else {
+        btnSupa.className = "py-2.5 px-3 rounded-xl text-xs font-bold border-2 border-brand-600 bg-brand-50 text-brand-700 flex items-center justify-center gap-1.5";
+        btnLocal.className = "py-2.5 px-3 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600 flex items-center justify-center gap-1.5";
+        supaFields.classList.remove("opacity-60");
+      }
     }
 
     function saveConfig() {
       const url = document.getElementById("supabaseUrlInput").value.trim();
       const key = document.getElementById("supabaseKeyInput").value.trim();
-      if (!url || !key) return showToast("URL dan Key wajib diisi!", "error");
+      if (!url || !key) return showToast("URL dan Key Supabase wajib diisi!", "error");
 
       localStorage.setItem("rr_supabase_url", url);
       localStorage.setItem("rr_supabase_key", key);
-      document.getElementById("configModal").classList.add("hidden");
-      showToast("Koneksi Supabase tersimpan!", "success");
-      initSupabase();
+      storageMode = "supabase";
+      localStorage.setItem(STORAGE_MODE_KEY, "supabase");
+      closeConfigModal();
+      showToast("Menghubungkan ke Supabase...", "info");
+      initDatabase();
     }
 
+    function copySqlCode() {
+      const code = document.getElementById("sqlSetupCode").innerText;
+      navigator.clipboard.writeText(code).then(() => {
+        showToast("Skrip SQL berhasil disalin!", "success");
+      });
+    }
+
+    function getLocalOrders() {
+      try {
+        return JSON.parse(localStorage.getItem(LOCAL_ORDERS_KEY)) || [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveLocalOrders(orders) {
+      localStorage.setItem(LOCAL_ORDERS_KEY, JSON.stringify(orders));
+    }
+
+    function exportBackupJSON() {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(currentOrders, null, 2));
+      const dlAnchor = document.createElement('a');
+      dlAnchor.setAttribute("href", dataStr);
+      dlAnchor.setAttribute("download", `Backup_RaiRaka_${getTodayWIB()}.json`);
+      document.body.appendChild(dlAnchor);
+      dlAnchor.click();
+      dlAnchor.remove();
+      showToast("File cadangan JSON berhasil diunduh!", "success");
+    }
+
+    function importBackupJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async function(evt) {
+        try {
+          const imported = JSON.parse(evt.target.result);
+          if (!Array.isArray(imported)) throw new Error("Format file tidak valid.");
+          if (storageMode === "local") {
+            saveLocalOrders(imported);
+          } else if (supabaseClient) {
+            const { error } = await supabaseClient.from('production_orders').upsert(imported);
+            if (error) throw error;
+          }
+          await fetchOrders();
+          closeConfigModal();
+          showToast(`Berhasil memulihkan ${imported.length} pesanan!`, "success");
+        } catch (err) {
+          showToast("Gagal memulihkan backup: " + err.message, "error");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // --- TABS NAVIGATION ---
     function switchTab(tabName) {
       document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
       document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -709,36 +1162,57 @@
       activeBtn.classList.add('border-brand-500', 'text-white', 'bg-slate-700/50');
       activeBtn.classList.remove('border-transparent', 'text-slate-400');
 
-      if (tabName === 'input') generateAutoQueueNumber();
-      if (tabName === 'dashboard' || tabName === 'history') fetchOrders();
+      if (tabName === 'input') {
+        generateAutoQueueNumber();
+        updateDeadlineMilestonePreview();
+      }
+      if (tabName === 'dashboard' || tabName === 'history' || tabName === 'wages') {
+        fetchOrders();
+      }
     }
 
+    // --- NOMOR ANTREAN OTOMATIS ---
     async function generateAutoQueueNumber() {
       const autoInput = document.getElementById("autoQueueInput");
-      autoInput.value = "...";
-      
-      if (!supabaseClient) return;
+      let maxNum = 0;
 
-      try {
-        const { data, error } = await supabaseClient
-          .from('production_orders')
-          .select('queue_number')
-          .order('created_at', { ascending: false })
-          .limit(1);
-
-        if (error) throw error;
-
-        let nextNum = 1;
-        if (data && data.length > 0 && data[0].queue_number) {
-          const parsed = parseInt(data[0].queue_number, 10);
-          if (!isNaN(parsed)) nextNum = parsed + 1;
+      if (storageMode === "supabase" && supabaseClient) {
+        try {
+          const { data, error } = await supabaseClient
+            .from('production_orders')
+            .select('queue_number');
+          if (!error && data) {
+            data.forEach(item => {
+              const n = parseInt(item.queue_number, 10);
+              if (!isNaN(n) && n > maxNum) maxNum = n;
+            });
+          }
+        } catch (e) {
+          console.warn("Fallback nomor antrean:", e);
         }
-
-        autoInput.value = String(nextNum).padStart(3, '0');
-      } catch (e) {
-        console.warn("Menggunakan fallback antrean lokal:", e);
-        autoInput.value = "001";
+      } else {
+        const localData = getLocalOrders();
+        localData.forEach(item => {
+          const n = parseInt(item.queue_number, 10);
+          if (!isNaN(n) && n > maxNum) maxNum = n;
+        });
       }
+
+      const nextStr = String(maxNum + 1).padStart(3, '0');
+      autoInput.value = nextStr;
+      return nextStr;
+    }
+
+    // --- PREVIEW MILESTONE & KALKULASI UPAH ---
+    function updateDeadlineMilestonePreview() {
+      const deadline = document.getElementById("deadline_date").value;
+      const isSablon = document.getElementById("screen_printing_status").value === "Sablon";
+      
+      document.getElementById("prev-h0").innerText = formatDateIndo(deadline);
+      document.getElementById("prev-h2").innerText = formatDateIndo(addDaysToDateStr(deadline, -2));
+      document.getElementById("prev-h1").innerText = isSablon 
+        ? formatDateIndo(addDaysToDateStr(deadline, -1)) 
+        : "Tidak Perlu (Langsung Packing)";
     }
 
     function calculateLaborFees() {
@@ -772,25 +1246,29 @@
       document.getElementById("preview-total-pcs").innerText = `${totalPcsInt} pcs`;
       document.getElementById("preview-total-upah").innerText = `Rp ${totalUpah.toLocaleString('id-ID')}`;
 
-      return { totalUnit, totalPcsInt, totalUpah };
+      return { totalUnit, totalPcsInt, upahPotong, upahJahit, upahSablon, upahPacking, totalUpah };
     }
 
     function toggleSablonLocation() {
       const status = document.getElementById("screen_printing_status").value;
-      const container = document.getElementById("sablonLocationContainer");
+      const locContainer = document.getElementById("sablonLocationContainer");
+      const codeContainer = document.getElementById("designCodeContainer");
       if (status === "Tanpa Sablon") {
-        container.classList.add("hidden");
+        locContainer.classList.add("hidden");
+        codeContainer.classList.add("hidden");
       } else {
-        container.classList.remove("hidden");
+        locContainer.classList.remove("hidden");
+        codeContainer.classList.remove("hidden");
       }
+      updateDeadlineMilestonePreview();
       calculateLaborFees();
     }
 
-    // --- FUNGSI BARU/DIUBAH UNTUK MENANGANI UPLOAD FILE ---
+    // --- HANDLE IMAGE UPLOAD (AMAN & TERPISAH DARI SIMPAN ORDER) ---
     function handleImageUpload(e) {
       const files = Array.from(e.target.files).slice(0, 2);
-      rawImageFiles = files; // Simpan file aslinya untuk di-upload ke Supabase Storage nanti
-      base64Images = []; // Bersihkan preview lama
+      rawImageFiles = files;
+      base64Images = [];
       
       const previewContainer = document.getElementById("imagePreviewContainer");
       previewContainer.innerHTML = "";
@@ -798,81 +1276,86 @@
       files.forEach(file => {
         const reader = new FileReader();
         reader.onload = function(evt) {
-          base64Images.push(evt.target.result); // Hanya digunakan untuk preview antarmuka
+          base64Images.push(evt.target.result);
           const img = document.createElement("img");
           img.src = evt.target.result;
           img.className = "w-16 h-16 object-cover rounded-lg border border-slate-200 shadow-sm";
           previewContainer.appendChild(img);
-        }
+        };
         reader.readAsDataURL(file);
       });
     }
 
-    // FUNGSI BARU: Upload file ke Storage dan kembalikan URL publik
-    async function uploadFilesToSupabaseStorage() {
+    async function uploadFilesSafely() {
       if (!rawImageFiles || rawImageFiles.length === 0) return [];
-      
+
+      // Jika Mode Lokal, simpan preview base64 terkompresi ringan
+      if (storageMode === "local" || !supabaseClient) {
+        return base64Images;
+      }
+
+      // Jika Cloud Supabase, coba unggah ke storage; jika gagal, JANGAN gagalkan penyimpanan order
       const uploadedUrls = [];
       for (const file of rawImageFiles) {
-        const fileExt = file.name.split('.').pop();
-        const fileName = `${Date.now()}_${Math.random().toString(36).substring(2, 7)}.${fileExt}`;
-        const filePath = `designs/${fileName}`;
+        try {
+          const fileExt = file.name.split('.').pop();
+          const fileName = `${Date.now()}_${Math.random().toString(36).substring(2, 7)}.${fileExt}`;
+          const filePath = `designs/${fileName}`;
 
-        // Menggunakan bucket 'produk-rairaka'
-        const { data, error } = await supabaseClient.storage
-          .from('produk-rairaka')
-          .upload(filePath, file);
+          const { error } = await supabaseClient.storage
+            .from('produk-rairaka')
+            .upload(filePath, file);
 
-        if (error) {
-          console.error("Gagal upload file:", error.message);
-          throw new Error(`Gagal mengunggah gambar: ${error.message}`);
-        }
+          if (error) throw error;
 
-        const { data: publicURLData } = supabaseClient.storage
-          .from('produk-rairaka')
-          .getPublicUrl(filePath);
+          const { data: publicURLData } = supabaseClient.storage
+            .from('produk-rairaka')
+            .getPublicUrl(filePath);
 
-        if (publicURLData && publicURLData.publicUrl) {
-          uploadedUrls.push(publicURLData.publicUrl);
+          if (publicURLData && publicURLData.publicUrl) {
+            uploadedUrls.push(publicURLData.publicUrl);
+          }
+        } catch (err) {
+          console.warn("Upload gambar dilewati karena bucket belum siap:", err.message);
+          showToast("Info: Foto gagal diunggah (bucket belum diatur), pesanan tetap disimpan.", "info");
         }
       }
       return uploadedUrls;
     }
 
+    // --- SIMPAN PESANAN BARU ---
     async function handleFormSubmit(e) {
       e.preventDefault();
-      if (!supabaseClient) return alert("Koneksi Supabase belum terkonfigurasi!");
+
+      const calc = calculateLaborFees();
+      if (calc.totalUnit <= 0) {
+        return showToast("Masukkan minimal 1 quantity ukuran (S - 4XL)!", "error");
+      }
 
       const btnSubmit = document.getElementById("btnSubmitOrder");
       btnSubmit.disabled = true;
-      btnSubmit.innerHTML = `<i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i> Mengunggah Foto & Menyimpan...`;
+      btnSubmit.innerHTML = `<i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i> Menyimpan Pesanan...`;
 
       try {
-        // 1. UPLOAD GAMBAR KE STORAGE TERLEBIH DAHULU
-        let imageUrls = [];
-        try {
-          imageUrls = await uploadFilesToSupabaseStorage();
-        } catch (uploadError) {
-          alert(uploadError.message);
-          return; // Hentikan proses simpan jika upload gambar gagal
-        }
-
-        const queueNum = document.getElementById("autoQueueInput").value;
+        const imageUrls = await uploadFilesSafely();
+        const queueNum = await generateAutoQueueNumber();
         const idPesanan = `PROD-${queueNum}`;
+        const sablonStatus = document.getElementById("screen_printing_status").value;
 
-        // 2. BUAT PAYLOAD DATA
         const payload = {
           id_pesanan: idPesanan,
           queue_number: queueNum,
-          customer_name: document.getElementById("customer_name").value,
-          phone: document.getElementById("phone").value,
+          customer_name: document.getElementById("customer_name").value.trim(),
+          phone: document.getElementById("phone").value.trim(),
           deadline_date: document.getElementById("deadline_date").value,
           order_source: document.getElementById("order_source").value,
           school_level: document.getElementById("school_level").value,
-          product_type: document.getElementById("product_type").value,
+          product_type: document.getElementById("product_type").value.trim() || "Seragam Olahraga",
+          fabric_color: document.getElementById("fabric_color").value.trim(),
           completeness_type: document.getElementById("completeness_type").value,
-          screen_printing_status: document.getElementById("screen_printing_status").value,
-          screen_printing_location: document.getElementById("screen_printing_status").value === "Tanpa Sablon" ? "Tanpa Sablon" : document.getElementById("screen_printing_location").value,
+          screen_printing_status: sablonStatus,
+          screen_printing_location: sablonStatus === "Tanpa Sablon" ? "Tanpa Sablon" : document.getElementById("screen_printing_location").value,
+          design_code: sablonStatus === "Tanpa Sablon" ? "-" : (document.getElementById("design_code").value.trim() || "-"),
           size_s: parseInt(document.getElementById("size_s").value) || 0,
           size_m: parseInt(document.getElementById("size_m").value) || 0,
           size_l: parseInt(document.getElementById("size_l").value) || 0,
@@ -880,76 +1363,129 @@
           size_2xl: parseInt(document.getElementById("size_2xl").value) || 0,
           size_3xl: parseInt(document.getElementById("size_3xl").value) || 0,
           size_4xl: parseInt(document.getElementById("size_4xl").value) || 0,
-          notes: document.getElementById("notes").value,
-          design_images: imageUrls, // MENYIMPAN URL DARI STORAGE (BUKAN BASE64 LAGI)
+          total_unit: calc.totalUnit,
+          total_pcs_internal: calc.totalPcsInt,
+          upah_potong: calc.upahPotong,
+          upah_jahit: calc.upahJahit,
+          upah_sablon: calc.upahSablon,
+          upah_packing: calc.upahPacking,
+          total_upah_borongan: calc.totalUpah,
+          notes: document.getElementById("notes").value.trim(),
+          design_images: imageUrls,
           status_produksi: 'Antrean Potong'
         };
 
-        // 3. SIMPAN KE DATABASE (TABEL PRODUCTION_ORDERS)
-        const { error } = await supabaseClient.from('production_orders').insert([payload]);
-        if (error) throw error;
+        if (storageMode === "supabase" && supabaseClient) {
+          const { error } = await supabaseClient.from('production_orders').insert([payload]);
+          if (error) throw error;
+        } else {
+          payload.id = "loc_" + Date.now() + "_" + Math.random().toString(36).substring(2, 6);
+          payload.created_at = new Date().toISOString();
+          const existing = getLocalOrders();
+          existing.push(payload);
+          saveLocalOrders(existing);
+        }
 
-        alert(`✅ Pesanan #${idPesanan} berhasil disimpan ke Supabase!`);
-        document.getElementById("orderForm").reset();
+        showToast(`Pesanan #${queueNum} (${payload.customer_name}) masuk antrean!`, "success");
         
-        // RESET FILE DAN PREVIEW
+        // Reset Form secara bersih tanpa menghilangkan kolom lokasi sablon
+        document.getElementById("orderForm").reset();
+        document.getElementById("deadline_date").value = addDaysToDateStr(getTodayWIB(), 5);
         base64Images = [];
         rawImageFiles = [];
         document.getElementById("imagePreviewContainer").innerHTML = "";
+        toggleSablonLocation();
+        calculateLaborFees();
         
         switchTab('dashboard');
 
       } catch (err) {
         console.error("Gagal menyimpan order:", err);
-        alert("❌ Terjadi kesalahan saat menyimpan pesanan: " + err.message);
+        showToast("Gagal menyimpan pesanan: " + err.message, "error");
       } finally {
         btnSubmit.disabled = false;
-        btnSubmit.innerHTML = `<i data-lucide="check-circle-2" class="w-5 h-5"></i> Simpan Order & Masukkan Antrean`;
+        btnSubmit.innerHTML = `<i data-lucide="check-circle-2" class="w-5 h-5"></i> Simpan Order &amp; Masukkan Antrean`;
         lucide.createIcons();
       }
     }
-    // --- AKHIR DARI FUNGSI UPLOAD YANG DIUBAH ---
 
+    // --- AMBIL & RENDER DATA ---
     async function fetchOrders() {
-      if (!supabaseClient) return;
+      if (storageMode === "supabase" && supabaseClient) {
+        try {
+          const { data, error } = await supabaseClient
+            .from('production_orders')
+            .select('*')
+            .order('deadline_date', { ascending: true });
 
-      try {
-        const { data, error } = await supabaseClient
-          .from('production_orders')
-          .select('*')
-          .order('deadline_date', { ascending: true });
-
-        if (error) throw error;
-
-        currentOrders = data || [];
-        renderDashboard();
-        renderHistory();
-
-      } catch (err) {
-        console.error("Gagal mengambil data pesanan:", err);
+          if (error) throw error;
+          currentOrders = data || [];
+        } catch (err) {
+          console.error("Gagal mengambil data dari Supabase:", err);
+          showToast("Gagal memuat dari Supabase. Cek pengaturan database.", "error");
+          return;
+        }
+      } else {
+        const localData = getLocalOrders();
+        localData.sort((a, b) => (a.deadline_date || "").localeCompare(b.deadline_date || ""));
+        currentOrders = localData;
       }
+
+      renderDashboard();
+      renderWagesReport();
+      renderHistory();
+    }
+
+    function getNextStage(order) {
+      if (order.status_produksi === 'Antrean Potong') return 'Proses Jahit';
+      if (order.status_produksi === 'Proses Jahit') {
+        // LOGIKA BERCABANG: Tanpa Sablon langsung melompat ke Packing!
+        return order.screen_printing_status === 'Tanpa Sablon' ? 'Proses Packing' : 'Proses Sablon';
+      }
+      if (order.status_produksi === 'Proses Sablon') return 'Proses Packing';
+      if (order.status_produksi === 'Proses Packing') return 'Selesai';
+      return null;
     }
 
     function renderDashboard() {
-      const activeOrders = currentOrders.filter(o => o.status_produksi !== 'Selesai');
+      const allActive = currentOrders.filter(o => o.status_produksi !== 'Selesai');
       
-      document.getElementById("metric-active-orders").innerText = activeOrders.length;
-      
+      // Update Metrics dari seluruh pesanan aktif
+      document.getElementById("metric-active-orders").innerText = allActive.length;
       let totalUnits = 0;
-      let urgentCount = 0;
-      let totalLabor = 0;
+      let criticalCount = 0;
+      let sablonCount = 0;
 
-      const today = new Date().toISOString().split('T')[0];
-
-      activeOrders.forEach(o => {
+      allActive.forEach(o => {
         totalUnits += (o.total_unit || 0);
-        totalLabor += (o.total_upah_borongan || 0);
-        if (o.deadline_date <= today) urgentCount++;
+        if (getDeadlineStatus(o).isCritical) criticalCount++;
+        if (o.screen_printing_status === 'Sablon') sablonCount++;
       });
 
-      document.getElementById("metric-total-units").innerText = `${totalUnits} stel/pcs`;
-      document.getElementById("metric-urgent-orders").innerText = urgentCount;
-      document.getElementById("metric-labor-cost").innerText = `Rp ${totalLabor.toLocaleString('id-ID')}`;
+      document.getElementById("metric-total-units").innerText = `${totalUnits} unit`;
+      document.getElementById("metric-urgent-orders").innerText = criticalCount;
+      document.getElementById("metric-sablon-orders").innerText = sablonCount;
+
+      // Terapkan Filter & Pencarian untuk Papan Kanban
+      const query = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+      const marketFilter = document.getElementById("filterMarketplace").value;
+      const sablonFilter = document.getElementById("filterSablon").value;
+      const urgencyFilter = document.getElementById("filterUrgency").value;
+
+      const filteredActive = allActive.filter(o => {
+        const matchQuery = !query || 
+          (o.customer_name || "").toLowerCase().includes(query) ||
+          (o.queue_number || "").toLowerCase().includes(query) ||
+          (o.id_pesanan || "").toLowerCase().includes(query) ||
+          (o.fabric_color || "").toLowerCase().includes(query) ||
+          (o.design_code || "").toLowerCase().includes(query);
+        
+        const matchMarket = marketFilter === "ALL" || o.order_source === marketFilter;
+        const matchSablon = sablonFilter === "ALL" || o.screen_printing_status === sablonFilter;
+        const matchUrgency = urgencyFilter === "ALL" || getDeadlineStatus(o).isCritical;
+
+        return matchQuery && matchMarket && matchSablon && matchUrgency;
+      });
 
       const columns = {
         'Antrean Potong': document.getElementById("col-potong"),
@@ -972,7 +1508,7 @@
 
       const columnCounts = { 'Antrean Potong': 0, 'Proses Jahit': 0, 'Proses Sablon': 0, 'Proses Packing': 0 };
 
-      activeOrders.forEach(o => {
+      filteredActive.forEach(o => {
         const col = columns[o.status_produksi];
         if (col) {
           columnCounts[o.status_produksi]++;
@@ -989,71 +1525,87 @@
 
     function createOrderCard(order) {
       const card = document.createElement("div");
-      card.className = "bg-white p-4 rounded-xl shadow-sm border border-slate-200/90 hover:shadow-md transition space-y-3";
+      const dlStatus = getDeadlineStatus(order);
+      const nextStage = getNextStage(order);
+      const isTanpaSablon = order.screen_printing_status === "Tanpa Sablon";
 
-      const nextStageMap = {
-        'Antrean Potong': 'Proses Jahit',
-        'Proses Jahit': 'Proses Sablon',
-        'Proses Sablon': 'Proses Packing',
-        'Proses Packing': 'Selesai'
-      };
-
-      const nextStage = nextStageMap[order.status_produksi];
+      card.className = `bg-white p-3.5 rounded-xl shadow-sm border ${dlStatus.cardBorder} hover:shadow-md transition space-y-2.5`;
 
       const imgHtml = (order.design_images && order.design_images.length > 0) 
-        ? `<img src="${order.design_images[0]}" class="w-12 h-12 object-cover rounded-lg border border-slate-100">`
-        : `<div class="w-12 h-12 rounded-lg bg-slate-100 flex items-center justify-center text-slate-400"><i data-lucide="image" class="w-5 h-5"></i></div>`;
+        ? `<img src="${escapeHtml(order.design_images[0])}" class="w-11 h-11 object-cover rounded-lg border border-slate-200 shrink-0">`
+        : `<div class="w-11 h-11 rounded-lg bg-slate-100 flex items-center justify-center text-slate-400 shrink-0"><i data-lucide="shirt" class="w-5 h-5"></i></div>`;
+
+      const sablonBadge = isTanpaSablon
+        ? `<span class="bg-slate-200 text-slate-700 text-[10px] font-bold px-2 py-0.5 rounded">POLOS (TANPA SABLON)</span>`
+        : `<span class="bg-purple-100 text-purple-800 text-[10px] font-bold px-2 py-0.5 rounded">SABLON: ${escapeHtml(order.design_code || '-')}</span>`;
+
+      let nextBtnLabel = nextStage ? nextStage.replace('Proses ', '') : '';
+      if (order.status_produksi === 'Proses Jahit' && isTanpaSablon) {
+        nextBtnLabel = "Packing (Langsung)";
+      }
 
       card.innerHTML = `
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md ${dlStatus.badgeClass}">${dlStatus.badgeText}</span>
+          <span class="text-[10px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded">${escapeHtml(order.order_source)}</span>
+        </div>
+
+        ${dlStatus.alertMsg ? `<div class="text-[10px] font-bold text-red-700 bg-red-50 border border-red-200 px-2 py-1 rounded-lg">${dlStatus.alertMsg}</div>` : ''}
+
         <div class="flex items-start justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <span class="bg-slate-900 text-white font-black text-xs px-2 py-1 rounded-md">#${order.queue_number}</span>
-            <div>
-              <h4 class="font-bold text-xs text-slate-900 leading-tight">${order.customer_name}</h4>
-              <p class="text-[10px] text-slate-400">${order.school_level} • ${order.order_source}</p>
+          <div class="flex items-start gap-2 min-w-0">
+            <span class="bg-slate-900 text-white font-black text-xs px-2 py-1 rounded-md shrink-0">#${escapeHtml(order.queue_number)}</span>
+            <div class="min-w-0">
+              <h4 class="font-bold text-xs text-slate-900 leading-snug truncate" title="${escapeHtml(order.customer_name)}">${escapeHtml(order.customer_name)}</h4>
+              <p class="text-[10px] text-slate-500 truncate">${escapeHtml(order.school_level)} • ${escapeHtml(order.fabric_color || 'Kain Standar')}</p>
             </div>
           </div>
-          <div class="flex items-center gap-1">
-            ${imgHtml}
-          </div>
+          ${imgHtml}
+        </div>
+
+        <div class="flex flex-wrap gap-1">
+          ${sablonBadge}
         </div>
 
         <div class="bg-slate-50 p-2 rounded-lg text-[11px] font-medium text-slate-700 space-y-1">
           <div class="flex justify-between">
-            <span>Produk:</span>
-            <span class="font-bold">${order.product_type} (${order.completeness_type})</span>
+            <span class="text-slate-500">Produk:</span>
+            <span class="font-bold">${escapeHtml(order.completeness_type)}</span>
           </div>
           <div class="flex justify-between">
-            <span>Total Qty:</span>
-            <span class="font-bold text-brand-600">${order.total_unit} stel/pcs (${order.total_pcs_internal} pcs)</span>
+            <span class="text-slate-500">Total Qty:</span>
+            <span class="font-bold text-brand-600">${order.total_unit} unit (${order.total_pcs_internal} pcs)</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">Batas Kirim:</span>
+            <span class="font-bold text-slate-900">${formatDateIndo(order.deadline_date)}</span>
           </div>
         </div>
 
         <div class="flex items-center justify-between text-[11px] border-t border-slate-100 pt-2">
-          <span class="text-slate-500 font-medium">Deadline: <strong class="text-slate-800">${order.deadline_date}</strong></span>
+          <button onclick="openLkpModal('${order.id}')" class="text-brand-600 hover:text-brand-800 font-bold flex items-center gap-1 text-[11px] bg-brand-50 px-2 py-1 rounded-md" title="Cetak LKP Pekerja">
+            <i data-lucide="file-text" class="w-3.5 h-3.5"></i> Cetak LKP
+          </button>
           
-          <div class="flex items-center gap-1.5">
-            <button onclick="openLkpModal('${order.id}')" class="text-brand-600 hover:text-brand-800 font-bold flex items-center gap-0.5 text-[11px]" title="Lihat LKP">
-              <i data-lucide="file-text" class="w-3.5 h-3.5"></i> LKP
-            </button>
-            <button onclick="openEditModal('${order.id}')" class="p-1 text-slate-400 hover:text-amber-600 transition rounded" title="Edit Pesanan">
+          <div class="flex items-center gap-1">
+            <button onclick="openEditModal('${order.id}')" class="p-1.5 text-slate-400 hover:text-amber-600 hover:bg-amber-50 transition rounded-lg" title="Edit Pesanan">
               <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
             </button>
-            <button onclick="confirmDeleteOrder('${order.id}')" class="p-1 text-slate-400 hover:text-red-600 transition rounded" title="Hapus Pesanan">
+            <button onclick="confirmDeleteOrder('${order.id}')" class="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 transition rounded-lg" title="Hapus Pesanan">
               <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
             </button>
           </div>
         </div>
 
-        <div class="flex gap-1.5 pt-1">
+        <div class="flex gap-1.5 pt-0.5">
           ${order.phone ? `
-            <a href="https://wa.me/${order.phone.replace(/[^0-9]/g,'')}?text=Halo%20${encodeURIComponent(order.customer_name)},%20update%20pesanan%20${order.id_pesanan}%20saat%20ini%20masuk%20tahap:%20*${encodeURIComponent(order.status_produksi)}*." target="_blank" class="p-2 bg-emerald-50 text-emerald-600 rounded-lg font-bold text-xs hover:bg-emerald-100 transition flex items-center justify-center flex-1" title="Kirim WA">
+            <a href="https://wa.me/${order.phone.replace(/[^0-9]/g,'')}?text=Halo%20${encodeURIComponent(order.customer_name)},%20update%20pesanan%20${encodeURIComponent(order.id_pesanan)}%20saat%20ini%20masuk%20tahap:%20*${encodeURIComponent(order.status_produksi)}*." target="_blank" class="p-2 bg-emerald-50 text-emerald-600 rounded-lg font-bold text-xs hover:bg-emerald-100 transition flex items-center justify-center shrink-0" title="Kirim Update WA">
               <i data-lucide="message-square" class="w-4 h-4"></i>
             </a>
           ` : ''}
           ${nextStage ? `
-            <button onclick="updateOrderStatus('${order.id}', '${nextStage}')" class="flex-2 w-full bg-slate-900 hover:bg-brand-600 text-white font-bold py-1.5 px-3 rounded-lg text-xs transition flex items-center justify-center gap-1">
-              <span>Lanjut: ${nextStage.replace('Proses ','')}</span>
+            <button onclick="updateOrderStatus('${order.id}', '${nextStage}')" class="w-full bg-slate-900 hover:bg-brand-600 text-white font-bold py-2 px-3 rounded-lg text-xs transition flex items-center justify-center gap-1">
+              <span>Lanjut: ${nextBtnLabel}</span>
               <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
             </button>
           ` : ''}
@@ -1064,24 +1616,87 @@
     }
 
     async function updateOrderStatus(orderId, newStatus) {
-      if (!supabaseClient) return;
-
-      try {
-        const { error } = await supabaseClient
-          .from('production_orders')
-          .update({ status_produksi: newStatus })
-          .eq('id', orderId);
-
-        if (error) throw error;
-        showToast(`Status diperbarui ke: ${newStatus}`, "success");
-        fetchOrders();
-      } catch (err) {
-        showToast("Gagal mengupdate status: " + err.message, "error");
+      if (storageMode === "supabase" && supabaseClient) {
+        try {
+          const { error } = await supabaseClient
+            .from('production_orders')
+            .update({ status_produksi: newStatus })
+            .eq('id', orderId);
+          if (error) throw error;
+        } catch (err) {
+          return showToast("Gagal memperbarui status: " + err.message, "error");
+        }
+      } else {
+        const orders = getLocalOrders();
+        const idx = orders.findIndex(o => o.id === orderId);
+        if (idx !== -1) {
+          orders[idx].status_produksi = newStatus;
+          saveLocalOrders(orders);
+        }
       }
+
+      showToast(`Status pindah ke: ${newStatus}`, "success");
+      fetchOrders();
     }
 
+    // --- TAB 3: REKAP UPAH & LAPORAN ADMIN ---
+    function renderWagesReport() {
+      const tbody = document.getElementById("wagesTableBody");
+      tbody.innerHTML = "";
+
+      let activeWageTotal = 0;
+      let doneWageTotal = 0;
+
+      currentOrders.forEach(o => {
+        const total = o.total_upah_borongan || 0;
+        if (o.status_produksi === "Selesai") {
+          doneWageTotal += total;
+        } else {
+          activeWageTotal += total;
+        }
+
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-slate-50";
+        tr.innerHTML = `
+          <td class="p-3 font-black text-slate-800">#${escapeHtml(o.queue_number)}</td>
+          <td class="p-3">
+            <div class="font-bold text-slate-800">${escapeHtml(o.customer_name)}</div>
+            <div class="text-[10px] text-slate-400">${escapeHtml(o.order_source)} • Deadline ${formatDateIndo(o.deadline_date)}</div>
+          </td>
+          <td class="p-3">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${o.status_produksi === 'Selesai' ? 'bg-emerald-100 text-emerald-800' : 'bg-blue-100 text-blue-800'}">
+              ${escapeHtml(o.status_produksi)}
+            </span>
+          </td>
+          <td class="p-3 text-right font-semibold">${o.total_unit || 0} unit</td>
+          <td class="p-3 text-right text-slate-600">Rp ${(o.upah_potong || 0).toLocaleString('id-ID')}</td>
+          <td class="p-3 text-right text-slate-600">Rp ${(o.upah_jahit || 0).toLocaleString('id-ID')}</td>
+          <td class="p-3 text-right text-slate-600">Rp ${(o.upah_sablon || 0).toLocaleString('id-ID')}</td>
+          <td class="p-3 text-right text-slate-600">Rp ${(o.upah_packing || 0).toLocaleString('id-ID')}</td>
+          <td class="p-3 text-right font-extrabold text-brand-700 bg-slate-50/70">Rp ${total.toLocaleString('id-ID')}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      if (currentOrders.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" class="p-8 text-center text-slate-400">Belum ada data pesanan.</td></tr>`;
+      }
+
+      document.getElementById("wages-active-total").innerText = `Rp ${activeWageTotal.toLocaleString('id-ID')}`;
+      document.getElementById("wages-done-total").innerText = `Rp ${doneWageTotal.toLocaleString('id-ID')}`;
+    }
+
+    // --- TAB 4: RIWAYAT SELESAI ---
     function renderHistory() {
-      const historyOrders = currentOrders.filter(o => o.status_produksi === 'Selesai');
+      const q = (document.getElementById("historySearchInput").value || "").toLowerCase().trim();
+      const historyOrders = currentOrders.filter(o => {
+        if (o.status_produksi !== 'Selesai') return false;
+        if (!q) return true;
+        return (o.customer_name || "").toLowerCase().includes(q) ||
+               (o.queue_number || "").toLowerCase().includes(q) ||
+               (o.fabric_color || "").toLowerCase().includes(q);
+      });
+
       document.getElementById("history-count-badge").innerText = `${historyOrders.length} Selesai`;
 
       const container = document.getElementById("history-container");
@@ -1094,17 +1709,18 @@
 
       historyOrders.forEach(o => {
         const card = document.createElement("div");
-        card.className = "bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex justify-between items-center";
+        card.className = "bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex justify-between items-center gap-2";
         card.innerHTML = `
-          <div>
+          <div class="min-w-0">
             <div class="flex items-center gap-2 mb-1">
-              <span class="bg-emerald-100 text-emerald-800 font-bold text-xs px-2 py-0.5 rounded-full">SELESAI</span>
-              <span class="text-xs text-slate-400 font-mono">#${o.queue_number}</span>
+              <span class="bg-emerald-100 text-emerald-800 font-bold text-[10px] px-2 py-0.5 rounded-full">SELESAI</span>
+              <span class="text-xs text-slate-400 font-mono">#${escapeHtml(o.queue_number)}</span>
+              <span class="text-[10px] text-slate-400">• ${escapeHtml(o.order_source)}</span>
             </div>
-            <h4 class="font-bold text-sm text-slate-800">${o.customer_name}</h4>
-            <p class="text-xs text-slate-500">${o.product_type} • Total ${o.total_unit} Stel/PCS</p>
+            <h4 class="font-bold text-sm text-slate-800 truncate">${escapeHtml(o.customer_name)}</h4>
+            <p class="text-xs text-slate-500 truncate">${escapeHtml(o.fabric_color || o.product_type)} • ${o.total_unit} unit</p>
           </div>
-          <div class="flex items-center gap-1">
+          <div class="flex items-center gap-1 shrink-0">
             <button onclick="openLkpModal('${o.id}')" class="p-2 bg-slate-100 hover:bg-slate-200 rounded-lg text-slate-700 font-bold text-xs flex items-center gap-1">
               <i data-lucide="printer" class="w-4 h-4"></i> LKP
             </button>
@@ -1122,6 +1738,7 @@
       lucide.createIcons();
     }
 
+    // --- EDIT PESANAN ---
     function openEditModal(orderId) {
       const order = currentOrders.find(o => o.id === orderId);
       if (!order) return;
@@ -1132,11 +1749,13 @@
       document.getElementById("edit_phone").value = order.phone || "";
       document.getElementById("edit_deadline_date").value = order.deadline_date || "";
       document.getElementById("edit_status_produksi").value = order.status_produksi || "Antrean Potong";
-      document.getElementById("edit_order_source").value = order.order_source || "WhatsApp";
+      document.getElementById("edit_order_source").value = order.order_source || "Shopee";
       document.getElementById("edit_school_level").value = order.school_level || "SD";
+      document.getElementById("edit_fabric_color").value = order.fabric_color || "";
       document.getElementById("edit_completeness_type").value = order.completeness_type || "Satu Stel";
       document.getElementById("edit_screen_printing_status").value = order.screen_printing_status || "Tanpa Sablon";
-      document.getElementById("edit_screen_printing_location").value = order.screen_printing_location || "Tanpa Sablon";
+      document.getElementById("edit_screen_printing_location").value = order.screen_printing_location === "Tanpa Sablon" ? "Baju & Celana" : (order.screen_printing_location || "Baju & Celana");
+      document.getElementById("edit_design_code").value = order.design_code === "-" ? "" : (order.design_code || "");
       
       document.getElementById("edit_size_s").value = order.size_s || 0;
       document.getElementById("edit_size_m").value = order.size_m || 0;
@@ -1159,11 +1778,14 @@
 
     function toggleEditSablonLocation() {
       const status = document.getElementById("edit_screen_printing_status").value;
-      const container = document.getElementById("editSablonLocationContainer");
+      const locContainer = document.getElementById("editSablonLocationContainer");
+      const codeContainer = document.getElementById("editDesignCodeContainer");
       if (status === "Tanpa Sablon") {
-        container.classList.add("hidden");
+        locContainer.classList.add("hidden");
+        codeContainer.classList.add("hidden");
       } else {
-        container.classList.remove("hidden");
+        locContainer.classList.remove("hidden");
+        codeContainer.classList.remove("hidden");
       }
       calculateEditLaborFees();
     }
@@ -1197,28 +1819,34 @@
 
       document.getElementById("edit-preview-total-unit").innerText = `${totalUnit} ${isStel ? 'stel' : 'pcs'} (${totalPcsInt} pcs int)`;
       document.getElementById("edit-preview-total-upah").innerText = `Rp ${totalUpah.toLocaleString('id-ID')}`;
+
+      return { totalUnit, totalPcsInt, upahPotong, upahJahit, upahSablon, upahPacking, totalUpah };
     }
 
     async function handleEditFormSubmit(e) {
       e.preventDefault();
-      if (!supabaseClient) return showToast("Koneksi Supabase belum aktif!", "error");
 
       const orderId = document.getElementById("edit_order_id").value;
+      const calc = calculateEditLaborFees();
+      const sablonStatus = document.getElementById("edit_screen_printing_status").value;
+
       const btnSave = document.getElementById("btnSaveEditOrder");
       btnSave.disabled = true;
       btnSave.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Menyimpan...`;
 
       try {
         const payload = {
-          customer_name: document.getElementById("edit_customer_name").value,
-          phone: document.getElementById("edit_phone").value,
+          customer_name: document.getElementById("edit_customer_name").value.trim(),
+          phone: document.getElementById("edit_phone").value.trim(),
           deadline_date: document.getElementById("edit_deadline_date").value,
           status_produksi: document.getElementById("edit_status_produksi").value,
           order_source: document.getElementById("edit_order_source").value,
           school_level: document.getElementById("edit_school_level").value,
+          fabric_color: document.getElementById("edit_fabric_color").value.trim(),
           completeness_type: document.getElementById("edit_completeness_type").value,
-          screen_printing_status: document.getElementById("edit_screen_printing_status").value,
-          screen_printing_location: document.getElementById("edit_screen_printing_status").value === "Tanpa Sablon" ? "Tanpa Sablon" : document.getElementById("edit_screen_printing_location").value,
+          screen_printing_status: sablonStatus,
+          screen_printing_location: sablonStatus === "Tanpa Sablon" ? "Tanpa Sablon" : document.getElementById("edit_screen_printing_location").value,
+          design_code: sablonStatus === "Tanpa Sablon" ? "-" : (document.getElementById("edit_design_code").value.trim() || "-"),
           size_s: parseInt(document.getElementById("edit_size_s").value) || 0,
           size_m: parseInt(document.getElementById("edit_size_m").value) || 0,
           size_l: parseInt(document.getElementById("edit_size_l").value) || 0,
@@ -1226,23 +1854,38 @@
           size_2xl: parseInt(document.getElementById("edit_size_2xl").value) || 0,
           size_3xl: parseInt(document.getElementById("edit_size_3xl").value) || 0,
           size_4xl: parseInt(document.getElementById("edit_size_4xl").value) || 0,
-          notes: document.getElementById("edit_notes").value
+          total_unit: calc.totalUnit,
+          total_pcs_internal: calc.totalPcsInt,
+          upah_potong: calc.upahPotong,
+          upah_jahit: calc.upahJahit,
+          upah_sablon: calc.upahSablon,
+          upah_packing: calc.upahPacking,
+          total_upah_borongan: calc.totalUpah,
+          notes: document.getElementById("edit_notes").value.trim()
         };
 
-        const { error } = await supabaseClient
-          .from('production_orders')
-          .update(payload)
-          .eq('id', orderId);
+        if (storageMode === "supabase" && supabaseClient) {
+          const { error } = await supabaseClient
+            .from('production_orders')
+            .update(payload)
+            .eq('id', orderId);
+          if (error) throw error;
+        } else {
+          const orders = getLocalOrders();
+          const idx = orders.findIndex(o => o.id === orderId);
+          if (idx !== -1) {
+            orders[idx] = { ...orders[idx], ...payload };
+            saveLocalOrders(orders);
+          }
+        }
 
-        if (error) throw error;
-
-        showToast("✅ Pesanan berhasil diperbarui!", "success");
+        showToast("Perubahan pesanan berhasil disimpan!", "success");
         closeEditModal();
         fetchOrders();
 
       } catch (err) {
         console.error("Gagal memperbarui order:", err);
-        showToast("❌ Gagal menyimpan perubahan: " + err.message, "error");
+        showToast("Gagal menyimpan perubahan: " + err.message, "error");
       } finally {
         btnSave.disabled = false;
         btnSave.innerHTML = `<i data-lucide="save" class="w-4 h-4"></i> Simpan Perubahan`;
@@ -1250,12 +1893,13 @@
       }
     }
 
+    // --- HAPUS PESANAN ---
     function confirmDeleteOrder(orderId) {
       const order = currentOrders.find(o => o.id === orderId);
       if (!order) return;
 
       deleteTargetId = orderId;
-      document.getElementById("deleteTargetText").innerHTML = `Anda yakin ingin menghapus pesanan <strong>#${order.queue_number} (${order.customer_name})</strong>? Tindakan ini tidak dapat dibatalkan.`;
+      document.getElementById("deleteTargetText").innerHTML = `Anda yakin ingin menghapus pesanan <strong>#${escapeHtml(order.queue_number)} (${escapeHtml(order.customer_name)})</strong>?`;
       document.getElementById("deleteConfirmModal").classList.remove("hidden");
     }
 
@@ -1265,27 +1909,31 @@
     }
 
     async function executeDeleteOrder() {
-      if (!deleteTargetId || !supabaseClient) return;
+      if (!deleteTargetId) return;
 
       const btnConfirm = document.getElementById("btnConfirmDelete");
       btnConfirm.disabled = true;
       btnConfirm.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Menghapus...`;
 
       try {
-        const { error } = await supabaseClient
-          .from('production_orders')
-          .delete()
-          .eq('id', deleteTargetId);
+        if (storageMode === "supabase" && supabaseClient) {
+          const { error } = await supabaseClient
+            .from('production_orders')
+            .delete()
+            .eq('id', deleteTargetId);
+          if (error) throw error;
+        } else {
+          const filtered = getLocalOrders().filter(o => o.id !== deleteTargetId);
+          saveLocalOrders(filtered);
+        }
 
-        if (error) throw error;
-
-        showToast("🗑️ Pesanan berhasil dihapus!", "success");
+        showToast("Pesanan berhasil dihapus!", "success");
         closeDeleteModal();
         fetchOrders();
 
       } catch (err) {
         console.error("Gagal menghapus order:", err);
-        showToast("❌ Gagal menghapus pesanan: " + err.message, "error");
+        showToast("Gagal menghapus pesanan: " + err.message, "error");
       } finally {
         btnConfirm.disabled = false;
         btnConfirm.innerHTML = `<i data-lucide="trash-2" class="w-4 h-4"></i> Ya, Hapus`;
@@ -1293,41 +1941,56 @@
       }
     }
 
+    // --- LKP PEKERJA (TANPA RINCIAN UPAH + JADWAL TARGET DIVISI) ---
     function openLkpModal(orderId) {
       const order = currentOrders.find(o => o.id === orderId);
       if (!order) return;
       currentLkpOrder = order;
 
+      const isSablon = order.screen_printing_status === "Sablon";
+      const targetJahit = formatDateIndo(addDaysToDateStr(order.deadline_date, -2));
+      const targetSablon = isSablon ? formatDateIndo(addDaysToDateStr(order.deadline_date, -1)) : "TIDAK PERLU (LANGSUNG PACKING)";
+      const batasKirim = formatDateIndo(order.deadline_date);
+
       const printArea = document.getElementById("lkp-print-area");
 
       const imagesHtml = (order.design_images && order.design_images.length > 0)
-        ? `<div class="flex gap-2 justify-center my-3">${order.design_images.map(img => `<img src="${img}" class="h-32 object-contain rounded border border-slate-300">`).join('')}</div>`
-        : `<p class="text-center text-xs text-slate-400 italic my-2">Tanpa Foto Mockup</p>`;
+        ? `<div class="flex gap-3 justify-center my-3">${order.design_images.map(img => `<img src="${escapeHtml(img)}" class="h-32 object-contain rounded border border-slate-300">`).join('')}</div>`
+        : `<p class="text-center text-[11px] text-slate-400 italic my-2 border border-dashed border-slate-200 py-2">Tanpa Lampiran Foto Mockup</p>`;
 
       printArea.innerHTML = `
         <div class="border-2 border-slate-900 p-4 font-sans text-slate-900">
-          <div class="text-center border-b-2 border-slate-900 pb-3 mb-3">
-            <h2 class="text-2xl font-black tracking-wider">LEMBAR KERJA PRODUKSI (LKP)</h2>
-            <h3 class="text-base font-bold text-slate-700">RAI_RAKA APPAREL MANUFACTURING</h3>
+          <div class="text-center border-b-2 border-slate-900 pb-2.5 mb-3">
+            <h2 class="text-xl font-black tracking-wider">LEMBAR KERJA PRODUKSI (LKP)</h2>
+            <p class="text-xs font-bold text-slate-700">RAI_RAKA APPAREL MANUFACTURING</p>
           </div>
 
           <div class="grid grid-cols-2 gap-2 text-xs mb-3 border-b border-slate-300 pb-3">
-            <div>
-              <p><strong>NO. ANTREAN:</strong> <span class="text-lg font-black bg-slate-900 text-white px-2 py-0.5 rounded">#${order.queue_number}</span></p>
-              <p class="mt-1"><strong>ID PESANAN:</strong> ${order.id_pesanan}</p>
-              <p><strong>NAMA PEMESAN:</strong> ${order.customer_name}</p>
-              <p><strong>SUMBER ORDER:</strong> ${order.order_source}</p>
+            <div class="space-y-1">
+              <p><strong>NO. ANTREAN:</strong> <span class="text-base font-black bg-slate-900 text-white px-2 py-0.5 rounded">#${escapeHtml(order.queue_number)}</span></p>
+              <p><strong>ID ORDER:</strong> ${escapeHtml(order.id_pesanan)} (${escapeHtml(order.order_source)})</p>
+              <p><strong>PEMESAN:</strong> ${escapeHtml(order.customer_name)}</p>
+              <p><strong>JENJANG:</strong> ${escapeHtml(order.school_level)}</p>
             </div>
-            <div class="text-right">
-              <p><strong>TGL MASUK:</strong> ${new Date(order.created_at).toLocaleDateString('id-ID')}</p>
-              <p class="text-red-600 font-bold"><strong>DEADLINE:</strong> ${order.deadline_date}</p>
-              <p><strong>JENJANG:</strong> ${order.school_level}</p>
+            <div class="text-right space-y-1">
+              <p><strong>TGL INPUT:</strong> ${formatDateIndo((order.created_at || getTodayWIB()).split('T')[0])}</p>
+              <p class="text-blue-800 font-bold"><strong>TARGET JAHIT (H-2):</strong> ${targetJahit}</p>
+              <p class="text-purple-800 font-bold"><strong>TARGET SABLON (H-1):</strong> ${targetSablon}</p>
+              <p class="text-red-600 font-black text-sm"><strong>BATAS KIRIM (H-0):</strong> ${batasKirim}</p>
             </div>
           </div>
 
-          <div class="bg-slate-100 p-2.5 rounded text-xs mb-3">
-            <p><strong>PRODUK:</strong> ${order.product_type} (${order.completeness_type})</p>
-            <p><strong>STATUS SABLON:</strong> ${order.screen_printing_status} (${order.screen_printing_location})</p>
+          <div class="bg-slate-100 p-2.5 rounded text-xs mb-3 grid grid-cols-2 gap-2 border border-slate-300">
+            <div>
+              <p><strong>PRODUK:</strong> ${escapeHtml(order.product_type)}</p>
+              <p><strong>KELENGKAPAN:</strong> ${escapeHtml(order.completeness_type)}</p>
+              <p><strong>BAHAN &amp; WARNA:</strong> <span class="underline font-bold">${escapeHtml(order.fabric_color || '-')}</span></p>
+            </div>
+            <div>
+              <p><strong>JALUR SABLON:</strong> <span class="font-bold">${escapeHtml(order.screen_printing_status)}</span></p>
+              <p><strong>LOKASI SABLON:</strong> ${escapeHtml(order.screen_printing_location)}</p>
+              <p><strong>KODE SCREEN:</strong> <span class="font-bold">${escapeHtml(order.design_code || '-')}</span></p>
+            </div>
           </div>
 
           ${imagesHtml}
@@ -1345,6 +2008,7 @@
                   <th class="border border-slate-900 p-1">3XL</th>
                   <th class="border border-slate-900 p-1">4XL</th>
                   <th class="border border-slate-900 p-1 bg-slate-800">TOTAL UNIT</th>
+                  <th class="border border-slate-900 p-1 bg-slate-800">TOTAL PCS</th>
                 </tr>
               </thead>
               <tbody>
@@ -1357,22 +2021,36 @@
                   <td class="border border-slate-900 p-1.5">${order.size_3xl}</td>
                   <td class="border border-slate-900 p-1.5">${order.size_4xl}</td>
                   <td class="border border-slate-900 p-1.5 bg-slate-100">${order.total_unit}</td>
+                  <td class="border border-slate-900 p-1.5 bg-slate-100">${order.total_pcs_internal}</td>
                 </tr>
               </tbody>
             </table>
           </div>
 
-          <div class="text-xs border-t border-slate-300 pt-2 space-y-1">
-            <p class="font-bold">RINCIAN UPAH BORONGAN WORKER:</p>
-            <div class="grid grid-cols-2 gap-x-4 gap-y-0.5 text-slate-700">
-              <p>• Upah Potong: Rp ${(order.upah_potong || 0).toLocaleString('id-ID')}</p>
-              <p>• Upah Jahit: Rp ${(order.upah_jahit || 0).toLocaleString('id-ID')}</p>
-              <p>• Upah Sablon: Rp ${(order.upah_sablon || 0).toLocaleString('id-ID')}</p>
-              <p>• Upah Packing: Rp ${(order.upah_packing || 0).toLocaleString('id-ID')}</p>
-            </div>
-          </div>
+          ${order.notes ? `<div class="my-3 p-2.5 border border-slate-900 bg-amber-50/40 text-xs"><strong>CATATAN KHUSUS PRODUKSI:</strong> ${escapeHtml(order.notes)}</div>` : ''}
 
-          ${order.notes ? `<div class="mt-3 p-2 border border-dashed border-slate-400 text-xs"><strong>Catatan Produksi:</strong> ${order.notes}</div>` : ''}
+          <!-- KOLOM KONTROL & PARAF PER DIVISI -->
+          <div class="mt-3 pt-2 border-t border-slate-300">
+            <p class="text-[11px] font-bold mb-1.5">CHECKLIST SERAH TERIMA ANTAR DIVISI:</p>
+            <table class="w-full text-center text-[11px] border-collapse border border-slate-900">
+              <thead>
+                <tr class="bg-slate-100 font-bold">
+                  <th class="border border-slate-900 p-1">1. Gudang &amp; Cutting</th>
+                  <th class="border border-slate-900 p-1">2. Divisi Jahit</th>
+                  <th class="border border-slate-900 p-1">3. Divisi Sablon</th>
+                  <th class="border border-slate-900 p-1">4. QC &amp; Packing</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="border border-slate-900 h-12 align-bottom pb-1 text-[9px] text-slate-400">Paraf &amp; Tgl</td>
+                  <td class="border border-slate-900 h-12 align-bottom pb-1 text-[9px] text-slate-400">Paraf &amp; Tgl</td>
+                  <td class="border border-slate-900 h-12 align-bottom pb-1 text-[9px] text-slate-400">${isSablon ? 'Paraf &amp; Tgl' : 'LEWATI (POLOS)'}</td>
+                  <td class="border border-slate-900 h-12 align-bottom pb-1 text-[9px] text-slate-400">Paraf &amp; Tgl</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       `;
 
@@ -1388,7 +2066,7 @@
       const element = document.getElementById("lkp-print-area");
       const opt = {
         margin:       0.3,
-        filename:     `LKP_${currentLkpOrder.queue_number}_${currentLkpOrder.customer_name}.pdf`,
+        filename:     `LKP_${currentLkpOrder.queue_number}_${currentLkpOrder.customer_name.replace(/[^a-zA-Z0-9]/g, '_')}.pdf`,
         image:        { type: 'jpeg', quality: 0.98 },
         html2canvas:  { scale: 2 },
         jsPDF:        { unit: 'in', format: 'a4', orientation: 'portrait' }
