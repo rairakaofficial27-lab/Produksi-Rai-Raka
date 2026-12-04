@@ -1000,6 +1000,8 @@ ALTER PUBLICATION supabase_realtime ADD TABLE production_orders;</pre>
     const LABOR_RATES_KEY = "rr_labor_rates_v4";
     const VIEW_MODE_KEY = "rr_dashboard_view_v4";
     const STORAGE_BUCKET = "produk-rairaka";
+    const DEFAULT_SUPABASE_URL = "https://adiklbooztblicclyeuu.supabase.co";
+    const DEFAULT_SUPABASE_KEY = "sb_publishable_ufkRs6oM6h8GM_XcvsIa9Q_jtmsH68H";
 
     const DEFAULT_RATES = {
       potong_stel: 3000,
@@ -1605,8 +1607,8 @@ ALTER PUBLICATION supabase_realtime ADD TABLE production_orders;</pre>
 
     // --- SUPABASE & REALTIME DATABASE MANAGEMENT ---
     async function initDatabase() {
-      const url = localStorage.getItem("rr_supabase_url") || "";
-      const key = localStorage.getItem("rr_supabase_key") || "";
+      const url = localStorage.getItem("rr_supabase_url") || DEFAULT_SUPABASE_URL;
+      const key = localStorage.getItem("rr_supabase_key") || DEFAULT_SUPABASE_KEY;
 
       if (!url || !key) {
         updateConnectionBadge("disconnected");
@@ -1671,8 +1673,10 @@ ALTER PUBLICATION supabase_realtime ADD TABLE production_orders;</pre>
     }
 
     function openConfigModal() {
-      document.getElementById("supabaseUrlInput").value = localStorage.getItem("rr_supabase_url") || "";
-      document.getElementById("supabaseKeyInput").value = localStorage.getItem("rr_supabase_key") || "";
+      document.getElementById("supabaseUrlInput").value =
+        localStorage.getItem("rr_supabase_url") || DEFAULT_SUPABASE_URL;
+      document.getElementById("supabaseKeyInput").value =
+        localStorage.getItem("rr_supabase_key") || DEFAULT_SUPABASE_KEY;
       loadRatesIntoConfigForm();
       document.getElementById("configModal").classList.remove("hidden");
     }
@@ -1682,10 +1686,21 @@ ALTER PUBLICATION supabase_realtime ADD TABLE production_orders;</pre>
     }
 
     function saveConfig() {
-      const url = document.getElementById("supabaseUrlInput").value.trim();
+      let url = document.getElementById("supabaseUrlInput").value.trim();
       const key = document.getElementById("supabaseKeyInput").value.trim();
       if (!url || !key) return showToast("URL dan Key Supabase wajib diisi!", "error");
 
+      const apiMatch = url.match(/^https?:\/\/([a-z0-9-]+)\.supabase\.co/i);
+      const dashMatch = url.match(/supabase\.com\/dashboard\/project\/([a-z0-9-]+)/i);
+      if (apiMatch && apiMatch[1]) {
+        url = `https://${apiMatch[1]}.supabase.co`;
+      } else if (dashMatch && dashMatch[1]) {
+        url = `https://${dashMatch[1]}.supabase.co`;
+      } else {
+        url = url.replace(/\/+$/, "");
+      }
+
+      document.getElementById("supabaseUrlInput").value = url;
       localStorage.setItem("rr_supabase_url", url);
       localStorage.setItem("rr_supabase_key", key);
       closeConfigModal();
@@ -2088,8 +2103,10 @@ ALTER PUBLICATION supabase_realtime ADD TABLE production_orders;</pre>
         if (error) throw error;
         currentOrders = data || [];
       } catch (err) {
-        console.error("Gagal mengambil data dari Supabase:", err);
-        showToast("Gagal memuat dari Supabase. Cek pengaturan database.", "error");
+        const detail = [err && err.code, err && err.message, err && err.details, err && err.hint]
+          .filter(Boolean).join(" | ") || String(err);
+        console.error("Gagal mengambil data dari Supabase:", detail, err);
+        showToast("Gagal memuat dari Supabase: " + detail, "error");
         return;
       }
 
