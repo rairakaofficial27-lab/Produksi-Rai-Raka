@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+html_content = r'''<!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Sistem Produksi & LKP v3.0 - RAI_RAKA OFFICIAL</title>
+  <title>Sistem Produksi & LKP v4.0 - RAI_RAKA OFFICIAL</title>
   
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -39,17 +39,64 @@
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 antialiased pb-20 md:pb-6">
+<body class="bg-slate-50 text-slate-900 antialiased pb-20 md:pb-8">
 
-  <!-- CONFIG & BACKUP MODAL -->
+  <!-- ADMIN PIN MODAL -->
+  <div id="pinModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-xs w-full p-6 border border-slate-100 text-center space-y-4">
+      <div class="w-12 h-12 bg-brand-50 text-brand-600 rounded-2xl flex items-center justify-center mx-auto">
+        <i data-lucide="lock" class="w-6 h-6"></i>
+      </div>
+      <div>
+        <h3 class="text-base font-bold text-slate-800">Akses Khusus Admin</h3>
+        <p id="pinModalDesc" class="text-xs text-slate-500 mt-1">Masukkan 4 digit PIN Admin untuk melanjutkan.</p>
+      </div>
+      <form onsubmit="verifyAdminPin(event)" class="space-y-3">
+        <input type="password" id="adminPinInput" maxlength="6" inputmode="numeric" placeholder="••••" autofocus
+          class="w-full text-center text-2xl tracking-[0.5em] font-black p-3 border-2 border-slate-200 rounded-xl focus:border-brand-600 outline-none">
+        <p class="text-[10px] text-slate-400">PIN Default: <strong>1234</strong> (Dapat diubah di menu Pengaturan)</p>
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="closePinModal()" class="w-1/2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-xs transition">Batal</button>
+          <button type="submit" class="w-1/2 bg-brand-600 hover:bg-brand-700 text-white font-bold py-2.5 rounded-xl text-xs shadow-md transition">Buka Akses</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- IMAGE FULLSCREEN ZOOM MODAL -->
+  <div id="imageZoomModal" class="fixed inset-0 bg-slate-950/95 backdrop-blur-md z-50 hidden flex flex-col">
+    <div class="p-4 flex items-center justify-between text-white border-b border-slate-800">
+      <div class="flex items-center gap-2 min-w-0">
+        <i data-lucide="zoom-in" class="w-5 h-5 text-brand-400 shrink-0"></i>
+        <div class="min-w-0">
+          <h4 id="zoomModalTitle" class="text-sm font-bold truncate">Pratinjau Desain</h4>
+          <p id="zoomModalSubtitle" class="text-[11px] text-slate-400 truncate">Klik gambar untuk perbesar 2x</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="toggleZoomScale()" id="btnToggleZoom" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 rounded-lg text-xs font-bold flex items-center gap-1.5">
+          <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i> <span>Perbesar 2x</span>
+        </button>
+        <button type="button" onclick="closeImageZoomModal()" class="p-2 bg-slate-800 hover:bg-red-600 rounded-lg text-white transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+    <div class="flex-1 overflow-auto flex items-center justify-center p-4" onclick="if(event.target===this) closeImageZoomModal()">
+      <img id="zoomModalImg" src="" onclick="toggleZoomScale()" class="max-h-[78vh] max-w-full object-contain rounded-xl shadow-2xl transition-transform duration-200 cursor-zoom-in">
+    </div>
+    <div id="zoomThumbStrip" class="p-3 bg-slate-900 border-t border-slate-800 flex justify-center gap-3"></div>
+  </div>
+
+  <!-- CONFIG, RATES & BACKUP MODAL -->
   <div id="configModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 border border-slate-100 my-8 max-h-[90vh] overflow-y-auto space-y-5">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-xl w-full p-6 border border-slate-100 my-8 max-h-[90vh] overflow-y-auto space-y-5">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <div class="flex items-center gap-2.5 text-brand-600">
-          <i data-lucide="database" class="w-6 h-6"></i>
+          <i data-lucide="sliders" class="w-6 h-6"></i>
           <div>
-            <h3 class="text-lg font-bold text-slate-800">Pengaturan Database & Cadangan</h3>
-            <p class="text-[11px] text-slate-500">Pilih koneksi Supabase atau gunakan Mode Lokal di perangkat ini.</p>
+            <h3 class="text-lg font-bold text-slate-800">Pengaturan Sistem, Tarif & Database</h3>
+            <p class="text-[11px] text-slate-500">Atur mode penyimpanan, tarif upah borongan, PIN Admin, dan backup data.</p>
           </div>
         </div>
         <button onclick="closeConfigModal()" class="p-1 text-slate-400 hover:text-slate-700 rounded-lg">
@@ -59,29 +106,30 @@
 
       <!-- MODE SWITCH -->
       <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2">
-        <span class="block text-xs font-bold text-slate-700">MODE PENYIMPANAN DATA:</span>
+        <span class="block text-xs font-bold text-slate-700">1. MODE PENYIMPANAN DATA:</span>
         <div class="grid grid-cols-2 gap-2">
           <button type="button" onclick="setStorageMode('local')" id="btnModeLocal" class="py-2.5 px-3 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1.5">
-            <i data-lucide="hard-drive" class="w-4 h-4"></i> Mode Lokal (Offline)
+            <i data-lucide="hard-drive" class="w-4 h-4"></i> Mode Lokal (Browser)
           </button>
           <button type="button" onclick="setStorageMode('supabase')" id="btnModeSupabase" class="py-2.5 px-3 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1.5">
             <i data-lucide="cloud" class="w-4 h-4"></i> Cloud Supabase
           </button>
         </div>
         <p class="text-[11px] text-slate-500 leading-relaxed">
-          *<strong>Mode Lokal</strong> menyimpan data langsung di browser ini (cocok untuk uji coba tanpa internet/server). Gunakan <strong>Cloud Supabase</strong> jika ingin sinkronisasi antar HP Admin & Produksi.
+          *<strong>Mode Lokal</strong> menyimpan langsung di browser dengan kompresi HD otomatis. Gunakan <strong>Cloud Supabase</strong> untuk sinkronisasi real-time antar HP Admin & Kepala Produksi.
         </p>
       </div>
       
       <!-- SUPABASE FORM -->
-      <div id="supabaseConfigFields" class="space-y-3">
+      <div id="supabaseConfigFields" class="space-y-3 bg-slate-50/60 p-3.5 rounded-xl border border-slate-200">
+        <span class="block text-xs font-bold text-slate-700">KONEKSI CLOUD SUPABASE:</span>
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">SUPABASE PROJECT URL</label>
-          <input type="text" id="supabaseUrlInput" placeholder="https://xxxx.supabase.co" class="w-full text-sm p-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none">
+          <label class="block text-[11px] font-semibold text-slate-600 mb-1">SUPABASE PROJECT URL</label>
+          <input type="text" id="supabaseUrlInput" placeholder="https://xxxx.supabase.co" class="w-full text-xs p-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none bg-white">
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">SUPABASE ANON / PUBLISHABLE KEY</label>
-          <input type="password" id="supabaseKeyInput" placeholder="eyJhbGci... atau sb_publishable_..." class="w-full text-sm p-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none">
+          <label class="block text-[11px] font-semibold text-slate-600 mb-1">SUPABASE ANON / PUBLISHABLE KEY</label>
+          <input type="password" id="supabaseKeyInput" placeholder="eyJhbGci... atau sb_publishable_..." class="w-full text-xs p-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none bg-white">
         </div>
         <button onclick="saveConfig()" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-2.5 rounded-xl transition shadow-md flex items-center justify-center gap-2 text-xs">
           <i data-lucide="save" class="w-4 h-4"></i> Simpan & Hubungkan Supabase
@@ -90,7 +138,7 @@
         <!-- SQL HELPER -->
         <details class="bg-slate-900 text-slate-200 rounded-xl p-3 text-xs">
           <summary class="font-bold cursor-pointer text-brand-300 flex items-center justify-between">
-            <span>Lihat Skrip SQL Tabel Supabase Baru (Klik untuk buka)</span>
+            <span>Lihat Skrip SQL Tabel Supabase (Klik untuk buka)</span>
           </summary>
           <div class="mt-2 space-y-2">
             <p class="text-[11px] text-slate-400">Salin dan jalankan di menu <strong>SQL Editor</strong> pada proyek Supabase baru Anda:</p>
@@ -135,9 +183,63 @@
         </details>
       </div>
 
+      <!-- TARIF UPAH BORONGAN DINAMIS -->
+      <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="block text-xs font-bold text-slate-700">2. PENGATURAN TARIF UPAH BORONGAN (Rp):</span>
+          <button type="button" onclick="resetDefaultRates()" class="text-[11px] text-brand-600 hover:underline font-semibold">Reset Default</button>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5 text-xs">
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 mb-1">Potong (Satu Stel)</label>
+            <input type="number" id="rate_potong_stel" class="w-full p-2 border border-slate-200 rounded-lg bg-white font-semibold">
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 mb-1">Potong (Satuan Baju/Celana)</label>
+            <input type="number" id="rate_potong_pcs" class="w-full p-2 border border-slate-200 rounded-lg bg-white font-semibold">
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 mb-1">Jahit (Satu Stel)</label>
+            <input type="number" id="rate_jahit_stel" class="w-full p-2 border border-slate-200 rounded-lg bg-white font-semibold">
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 mb-1">Jahit (Satuan Baju/Celana)</label>
+            <input type="number" id="rate_jahit_pcs" class="w-full p-2 border border-slate-200 rounded-lg bg-white font-semibold">
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 mb-1">Sablon (2 Lokasi: Baju & Celana)</label>
+            <input type="number" id="rate_sablon_2loc" class="w-full p-2 border border-slate-200 rounded-lg bg-white font-semibold">
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 mb-1">Sablon (1 Lokasi)</label>
+            <input type="number" id="rate_sablon_1loc" class="w-full p-2 border border-slate-200 rounded-lg bg-white font-semibold">
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 mb-1">Packing (Satu Stel)</label>
+            <input type="number" id="rate_packing_stel" class="w-full p-2 border border-slate-200 rounded-lg bg-white font-semibold">
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 mb-1">Packing (Satuan)</label>
+            <input type="number" id="rate_packing_pcs" class="w-full p-2 border border-slate-200 rounded-lg bg-white font-semibold">
+          </div>
+        </div>
+        <button type="button" onclick="saveLaborRates()" class="w-full py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-xl font-bold text-xs flex items-center justify-center gap-1.5">
+          <i data-lucide="check" class="w-4 h-4"></i> Simpan Tarif Upah
+        </button>
+      </div>
+
+      <!-- KEAMANAN PIN ADMIN -->
+      <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2">
+        <span class="block text-xs font-bold text-slate-700">3. GANTI PIN ADMIN (4-6 DIGIT):</span>
+        <div class="flex gap-2">
+          <input type="text" id="newAdminPinInput" maxlength="6" inputmode="numeric" placeholder="PIN Baru (cth: 1234)" class="w-full text-xs p-2.5 border border-slate-200 rounded-xl bg-white font-bold">
+          <button type="button" onclick="saveNewAdminPin()" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl font-bold text-xs whitespace-nowrap">Simpan PIN</button>
+        </div>
+      </div>
+
       <!-- EXPORT / IMPORT BACKUP -->
       <div class="border-t border-slate-100 pt-4 space-y-2">
-        <span class="block text-xs font-bold text-slate-700">CADANGAN DATA (ANTI-HILANG):</span>
+        <span class="block text-xs font-bold text-slate-700">4. CADANGAN DATA (ANTI-HILANG):</span>
         <div class="grid grid-cols-2 gap-2">
           <button type="button" onclick="exportBackupJSON()" class="py-2 px-3 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5">
             <i data-lucide="download" class="w-4 h-4"></i> Unduh Backup (.json)
@@ -161,7 +263,7 @@
         <div>
           <h1 class="font-bold text-base md:text-lg leading-tight flex items-center gap-2">
             RAI_RAKA OFFICIAL
-            <span class="bg-brand-500/20 text-brand-300 text-[10px] font-semibold px-2 py-0.5 rounded-full border border-brand-500/30">PROD v3.0</span>
+            <span class="bg-brand-500/20 text-brand-300 text-[10px] font-semibold px-2 py-0.5 rounded-full border border-brand-500/30">PROD v4.0</span>
           </h1>
           <p class="text-xs text-slate-400 flex items-center gap-2">
             <span>Sistem Produksi & LKP</span>
@@ -172,12 +274,15 @@
       </div>
 
       <div class="flex items-center gap-2">
-        <span id="connectionStatusBadge" class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
+        <button id="adminLockStatusBtn" onclick="toggleAdminLock()" class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition" title="Status Kunci Admin">
+          <i data-lucide="lock" class="w-3 h-3 text-amber-400"></i> <span>Mode Operator</span>
+        </button>
+        <span id="connectionStatusBadge" class="hidden md:inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
           <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Memuat...
         </span>
-        <button onclick="openConfigModal()" class="p-2 rounded-xl bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 transition flex items-center gap-1.5 text-xs font-semibold" title="Database & Backup">
+        <button onclick="requireAdmin(() => openConfigModal(), 'Masukkan PIN Admin untuk membuka Pengaturan & Database.')" class="p-2 rounded-xl bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 transition flex items-center gap-1.5 text-xs font-semibold" title="Pengaturan & Database">
           <i data-lucide="settings" class="w-4 h-4"></i>
-          <span class="hidden md:inline">Database</span>
+          <span class="hidden md:inline">Pengaturan</span>
         </button>
       </div>
     </div>
@@ -186,12 +291,12 @@
     <div class="bg-slate-800/80 border-t border-slate-700/50 px-4">
       <div class="max-w-7xl mx-auto flex gap-1 md:gap-2 overflow-x-auto no-scrollbar">
         <button onclick="switchTab('dashboard')" id="tab-dashboard" class="tab-btn px-3.5 py-2.5 text-xs md:text-sm font-semibold rounded-t-lg transition flex items-center gap-2 border-b-2 border-brand-500 text-white bg-slate-700/50 whitespace-nowrap">
-          <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Lantai Produksi
+          <i data-lucide="list-ordered" class="w-4 h-4"></i> Lantai Produksi
         </button>
         <button onclick="switchTab('input')" id="tab-input" class="tab-btn px-3.5 py-2.5 text-xs md:text-sm font-semibold rounded-t-lg transition flex items-center gap-2 border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap">
           <i data-lucide="plus-circle" class="w-4 h-4"></i> Input Pesanan
         </button>
-        <button onclick="switchTab('wages')" id="tab-wages" class="tab-btn px-3.5 py-2.5 text-xs md:text-sm font-semibold rounded-t-lg transition flex items-center gap-2 border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap">
+        <button onclick="requireAdmin(() => switchTab('wages'), 'Masukkan PIN Admin untuk melihat Rekap Upah Borongan.')" id="tab-wages" class="tab-btn px-3.5 py-2.5 text-xs md:text-sm font-semibold rounded-t-lg transition flex items-center gap-2 border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap">
           <i data-lucide="wallet" class="w-4 h-4"></i> Rekap Upah (Admin)
         </button>
         <button onclick="switchTab('history')" id="tab-history" class="tab-btn px-3.5 py-2.5 text-xs md:text-sm font-semibold rounded-t-lg transition flex items-center gap-2 border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap">
@@ -205,145 +310,198 @@
   <main class="max-w-7xl mx-auto p-4 md:p-6">
 
     <!-- TAB 1: DASHBOARD OPERASIONAL -->
-    <div id="view-dashboard" class="tab-content space-y-5">
+    <div id="view-dashboard" class="tab-content space-y-4">
       
       <!-- METRICS GRID -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
-        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-3">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-3">
           <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold shrink-0">
             <i data-lucide="shopping-bag" class="w-5 h-5"></i>
           </div>
           <div>
-            <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Pesanan Aktif</p>
+            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Pesanan Aktif</p>
             <h3 id="metric-active-orders" class="text-xl font-extrabold text-slate-800">0</h3>
           </div>
         </div>
 
-        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-3">
+        <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-3">
           <div class="w-10 h-10 rounded-xl bg-indigo-50 text-brand-600 flex items-center justify-center font-bold shrink-0">
             <i data-lucide="layers" class="w-5 h-5"></i>
           </div>
           <div>
-            <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Total Unit Aktif</p>
+            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Unit Aktif</p>
             <h3 id="metric-total-units" class="text-xl font-extrabold text-slate-800">0 unit</h3>
           </div>
         </div>
 
-        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-3">
+        <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-3">
           <div class="w-10 h-10 rounded-xl bg-red-50 text-red-600 flex items-center justify-center font-bold shrink-0">
-            <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+            <i data-lucide="flame" class="w-5 h-5"></i>
           </div>
           <div>
-            <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Kritis (H-0 s/d H-2)</p>
+            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Kritis / Telat Divisi</p>
             <h3 id="metric-urgent-orders" class="text-xl font-extrabold text-red-600">0</h3>
           </div>
         </div>
 
-        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-3">
+        <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-3">
           <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center font-bold shrink-0">
             <i data-lucide="sparkles" class="w-5 h-5"></i>
           </div>
           <div>
-            <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Antrean Sablon</p>
+            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Antrean Sablon</p>
             <h3 id="metric-sablon-orders" class="text-xl font-extrabold text-purple-700">0</h3>
           </div>
         </div>
       </div>
 
-      <!-- SEARCH & FILTER BAR -->
-      <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200/80 grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center">
-        <div class="md:col-span-5 relative">
-          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-          <input type="text" id="searchInput" oninput="renderDashboard()" placeholder="Cari sekolah, #antrean, warna kain, kode screen..." class="w-full text-xs pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none">
+      <!-- REKAP POTONG AKTIF (ANTI-MENUMPUK MINGGU PERTAMA) -->
+      <div id="cuttingSummaryWidget" class="bg-gradient-to-r from-amber-50 to-orange-50/70 border border-amber-200/80 rounded-2xl p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-sm">
+            <i data-lucide="scissors" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h4 class="text-xs font-extrabold text-amber-950 flex items-center gap-2">
+              Rekap Antrean Potong: <span id="cut-summary-count" class="bg-amber-200 text-amber-900 px-2 py-0.5 rounded-full">0 Order (0 Unit)</span>
+            </h4>
+            <p class="text-[11px] text-amber-800">Jatah potong maks. 3 hari kerja pertama agar tidak menumpuk di akhir.</p>
+          </div>
         </div>
-        <div class="md:col-span-3">
-          <select id="filterMarketplace" onchange="renderDashboard()" class="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none font-medium text-slate-700">
-            <option value="ALL">Semua Marketplace / Toko</option>
-            <option value="Shopee">Shopee</option>
-            <option value="Tokopedia">Tokopedia</option>
-            <option value="TikTok Shop">TikTok Shop</option>
-            <option value="WhatsApp">WhatsApp</option>
-            <option value="Offline">Offline / Toko</option>
-          </select>
-        </div>
-        <div class="md:col-span-2">
-          <select id="filterSablon" onchange="renderDashboard()" class="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none font-medium text-slate-700">
-            <option value="ALL">Sablon & Polos</option>
-            <option value="Sablon">Ada Sablon</option>
-            <option value="Tanpa Sablon">Tanpa Sablon</option>
-          </select>
-        </div>
-        <div class="md:col-span-2">
-          <select id="filterUrgency" onchange="renderDashboard()" class="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none font-medium text-slate-700">
-            <option value="ALL">Semua Waktu</option>
-            <option value="URGENT">Prioritas H-0 s/d H-2</option>
-          </select>
+        <div id="cut-summary-sizes" class="flex flex-wrap gap-1.5 text-[11px] font-bold">
+          <!-- Diisi otomatis oleh JS -->
         </div>
       </div>
 
-      <!-- KANBAN BOARD / PIPELINE STAGES -->
-      <div class="space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
-              <i data-lucide="kanban" class="w-5 h-5 text-brand-600"></i> Papan Alur Produksi (Urut Deadline Terdekat)
-            </h2>
-            <p class="text-[11px] text-slate-500">Aturan baku: Pesanan sablon wajib selesai <strong>Jahit H-2</strong> &amp; selesai <strong>Sablon H-1</strong>. Pesanan polos langsung ke Packing.</p>
+      <!-- SEARCH, FILTER & VIEW SWITCHER BAR -->
+      <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center">
+          <div class="md:col-span-4 relative">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input type="text" id="searchInput" oninput="renderDashboard()" placeholder="Cari sekolah, #antrean, kain, screen..." class="w-full text-xs pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none">
           </div>
-          <button onclick="fetchOrders()" class="text-xs bg-slate-200 hover:bg-slate-300 text-slate-700 px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 transition">
-            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Refresh
+          <div class="md:col-span-2">
+            <select id="filterMarketplace" onchange="renderDashboard()" class="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none font-medium text-slate-700">
+              <option value="ALL">Semua Toko</option>
+              <option value="Shopee">Shopee</option>
+              <option value="Tokopedia">Tokopedia</option>
+              <option value="TikTok Shop">TikTok Shop</option>
+              <option value="WhatsApp">WhatsApp</option>
+              <option value="Offline">Offline / Toko</option>
+            </select>
+          </div>
+          <div class="md:col-span-2">
+            <select id="filterSablon" onchange="renderDashboard()" class="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none font-medium text-slate-700">
+              <option value="ALL">Sablon & Polos</option>
+              <option value="Sablon">Ada Sablon</option>
+              <option value="Tanpa Sablon">Tanpa Sablon</option>
+            </select>
+          </div>
+          <div class="md:col-span-2">
+            <select id="filterUrgency" onchange="renderDashboard()" class="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none font-medium text-slate-700">
+              <option value="ALL">Semua Prioritas</option>
+              <option value="URGENT">Kritis / Deadline Divisi</option>
+            </select>
+          </div>
+          <!-- VIEW SWITCHER: COMPACT PRIORITY LIST VS KANBAN -->
+          <div class="md:col-span-2 flex bg-slate-100 p-1 rounded-xl border border-slate-200">
+            <button type="button" onclick="setDashboardView('list')" id="btnViewList" class="w-1/2 py-1.5 px-2 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 transition bg-white text-brand-700 shadow-sm">
+              <i data-lucide="list" class="w-3.5 h-3.5"></i> Prioritas
+            </button>
+            <button type="button" onclick="setDashboardView('kanban')" id="btnViewKanban" class="w-1/2 py-1.5 px-2 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 transition text-slate-600 hover:text-slate-900">
+              <i data-lucide="kanban" class="w-3.5 h-3.5"></i> Kanban
+            </button>
+          </div>
+        </div>
+
+        <!-- DIVISION QUICK-FILTER PILLS -->
+        <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 overflow-x-auto no-scrollbar">
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="setStageFilter('ALL')" id="pill-ALL" class="stage-pill px-3 py-1 rounded-full text-xs font-bold bg-slate-900 text-white whitespace-nowrap transition">
+              Semua Divisi (<span id="pill-count-ALL">0</span>)
+            </button>
+            <button type="button" onclick="setStageFilter('Antrean Potong')" id="pill-Antrean Potong" class="stage-pill px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-amber-100 hover:text-amber-900 whitespace-nowrap transition">
+              1. Potong (<span id="pill-count-potong">0</span>)
+            </button>
+            <button type="button" onclick="setStageFilter('Proses Jahit')" id="pill-Proses Jahit" class="stage-pill px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-blue-100 hover:text-blue-900 whitespace-nowrap transition">
+              2. Jahit (<span id="pill-count-jahit">0</span>)
+            </button>
+            <button type="button" onclick="setStageFilter('Proses Sablon')" id="pill-Proses Sablon" class="stage-pill px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-purple-100 hover:text-purple-900 whitespace-nowrap transition">
+              3. Sablon (<span id="pill-count-sablon">0</span>)
+            </button>
+            <button type="button" onclick="setStageFilter('Proses Packing')" id="pill-Proses Packing" class="stage-pill px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-emerald-100 hover:text-emerald-900 whitespace-nowrap transition">
+              4. QC & Packing (<span id="pill-count-packing">0</span>)
+            </button>
+          </div>
+
+          <button onclick="fetchOrders()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 transition shrink-0">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">Refresh</span>
           </button>
         </div>
+      </div>
 
-        <!-- PIPELINE COLUMNS -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          
-          <!-- STAGE 1: ANTREAN POTONG -->
-          <div class="bg-slate-100/80 p-3 rounded-2xl border border-slate-200/80 flex flex-col min-h-[450px]">
-            <div class="flex items-center justify-between mb-3 px-1">
-              <span class="font-bold text-xs uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-                <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> 1. Gudang &amp; Potong
-              </span>
-              <span id="count-potong" class="bg-amber-100 text-amber-800 text-xs font-bold px-2 py-0.5 rounded-full">0</span>
-            </div>
-            <div id="col-potong" class="space-y-3 flex-1 overflow-y-auto"></div>
-          </div>
-
-          <!-- STAGE 2: PROSES JAHIT -->
-          <div class="bg-slate-100/80 p-3 rounded-2xl border border-slate-200/80 flex flex-col min-h-[450px]">
-            <div class="flex items-center justify-between mb-3 px-1">
-              <span class="font-bold text-xs uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-                <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span> 2. Proses Jahit (Target H-2)
-              </span>
-              <span id="count-jahit" class="bg-blue-100 text-blue-800 text-xs font-bold px-2 py-0.5 rounded-full">0</span>
-            </div>
-            <div id="col-jahit" class="space-y-3 flex-1 overflow-y-auto"></div>
-          </div>
-
-          <!-- STAGE 3: PROSES SABLON -->
-          <div class="bg-slate-100/80 p-3 rounded-2xl border border-slate-200/80 flex flex-col min-h-[450px]">
-            <div class="flex items-center justify-between mb-3 px-1">
-              <span class="font-bold text-xs uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-                <span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span> 3. Proses Sablon (Target H-1)
-              </span>
-              <span id="count-sablon" class="bg-purple-100 text-purple-800 text-xs font-bold px-2 py-0.5 rounded-full">0</span>
-            </div>
-            <div id="col-sablon" class="space-y-3 flex-1 overflow-y-auto"></div>
-          </div>
-
-          <!-- STAGE 4: PROSES PACKING -->
-          <div class="bg-slate-100/80 p-3 rounded-2xl border border-slate-200/80 flex flex-col min-h-[450px]">
-            <div class="flex items-center justify-between mb-3 px-1">
-              <span class="font-bold text-xs uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> 4. QC &amp; Packing (Kirim H-0)
-              </span>
-              <span id="count-packing" class="bg-emerald-100 text-emerald-800 text-xs font-bold px-2 py-0.5 rounded-full">0</span>
-            </div>
-            <div id="col-packing" class="space-y-3 flex-1 overflow-y-auto"></div>
-          </div>
-
+      <!-- HEADER INFO ATURAN 12 HARI KERJA -->
+      <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+        <div>
+          <h2 id="boardHeadingTitle" class="text-sm md:text-base font-bold text-slate-800 flex items-center gap-2">
+            <i data-lucide="flame" class="w-4 h-4 text-red-500"></i> Daftar Prioritas Produksi (Urut Target Divisi Terdekat)
+          </h2>
+          <p class="text-[11px] text-slate-500">Aturan 12 Hari Kerja (Libur Minggu dilewati): Jatah rata <strong>3 HK/divisi</strong> (Potong &rarr; Jahit &rarr; Sablon maks H-1 &rarr; Packing).</p>
         </div>
       </div>
+
+      <!-- VIEW MODE A: COMPACT PRIORITY LIST (DEFAULT) -->
+      <div id="priorityListContainer" class="space-y-2.5">
+        <!-- Diisi otomatis oleh JS -->
+      </div>
+
+      <!-- VIEW MODE B: KANBAN BOARD -->
+      <div id="kanbanBoardContainer" class="hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- STAGE 1: ANTREAN POTONG -->
+        <div id="kanban-wrap-potong" class="bg-slate-100/80 p-3 rounded-2xl border border-slate-200/80 flex flex-col min-h-[420px]">
+          <div class="flex items-center justify-between mb-3 px-1">
+            <span class="font-bold text-xs uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> 1. Gudang &amp; Potong
+            </span>
+            <span id="count-potong" class="bg-amber-100 text-amber-800 text-xs font-bold px-2 py-0.5 rounded-full">0</span>
+          </div>
+          <div id="col-potong" class="space-y-3 flex-1 overflow-y-auto"></div>
+        </div>
+
+        <!-- STAGE 2: PROSES JAHIT -->
+        <div id="kanban-wrap-jahit" class="bg-slate-100/80 p-3 rounded-2xl border border-slate-200/80 flex flex-col min-h-[420px]">
+          <div class="flex items-center justify-between mb-3 px-1">
+            <span class="font-bold text-xs uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span> 2. Proses Jahit
+            </span>
+            <span id="count-jahit" class="bg-blue-100 text-blue-800 text-xs font-bold px-2 py-0.5 rounded-full">0</span>
+          </div>
+          <div id="col-jahit" class="space-y-3 flex-1 overflow-y-auto"></div>
+        </div>
+
+        <!-- STAGE 3: PROSES SABLON -->
+        <div id="kanban-wrap-sablon" class="bg-slate-100/80 p-3 rounded-2xl border border-slate-200/80 flex flex-col min-h-[420px]">
+          <div class="flex items-center justify-between mb-3 px-1">
+            <span class="font-bold text-xs uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span> 3. Proses Sablon
+            </span>
+            <span id="count-sablon" class="bg-purple-100 text-purple-800 text-xs font-bold px-2 py-0.5 rounded-full">0</span>
+          </div>
+          <div id="col-sablon" class="space-y-3 flex-1 overflow-y-auto"></div>
+        </div>
+
+        <!-- STAGE 4: PROSES PACKING -->
+        <div id="kanban-wrap-packing" class="bg-slate-100/80 p-3 rounded-2xl border border-slate-200/80 flex flex-col min-h-[420px]">
+          <div class="flex items-center justify-between mb-3 px-1">
+            <span class="font-bold text-xs uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> 4. QC &amp; Packing
+            </span>
+            <span id="count-packing" class="bg-emerald-100 text-emerald-800 text-xs font-bold px-2 py-0.5 rounded-full">0</span>
+          </div>
+          <div id="col-packing" class="space-y-3 flex-1 overflow-y-auto"></div>
+        </div>
+      </div>
+
     </div>
 
     <!-- TAB 2: INPUT PESANAN BARU -->
@@ -353,7 +511,7 @@
         <div class="flex items-center justify-between mb-6 pb-4 border-b border-slate-100">
           <div>
             <h2 class="text-lg font-bold text-slate-800">Form Input Order Produksi</h2>
-            <p class="text-xs text-slate-500">Lengkapi data kain &amp; deadline. Jadwal H-2 Jahit &amp; H-1 Sablon dihitung otomatis.</p>
+            <p class="text-xs text-slate-500">Target tiap divisi dibagi adil dalam hari kerja (hari Minggu otomatis dilewati).</p>
           </div>
           <div class="text-right">
             <span class="text-[10px] text-slate-400 font-bold block uppercase">No. Antrean Otomatis</span>
@@ -409,11 +567,33 @@
             </div>
           </div>
 
-          <!-- PREVIEW MILESTONE H-2 & H-1 -->
-          <div id="milestonePreviewBox" class="bg-indigo-50/70 border border-indigo-200/80 rounded-xl p-3 text-xs flex flex-wrap gap-4 justify-between items-center text-indigo-950">
-            <div><span class="text-indigo-600 font-bold">Target Jahit Selesai (H-2):</span> <strong id="prev-h2">-</strong></div>
-            <div><span class="text-purple-600 font-bold">Target Sablon Selesai (H-1):</span> <strong id="prev-h1">-</strong></div>
-            <div><span class="text-red-600 font-bold">Wajib Kirim (H-0):</span> <strong id="prev-h0">-</strong></div>
+          <!-- PREVIEW MILESTONE 4 DIVISI (12 HARI KERJA / SKIP MINGGU) -->
+          <div id="milestonePreviewBox" class="bg-indigo-50/80 border border-indigo-200 rounded-xl p-3.5 text-xs space-y-2 text-indigo-950">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-indigo-800 flex items-center gap-1.5">
+                <i data-lucide="calendar-clock" class="w-4 h-4"></i> Estimasi Pembagian Jadwal Divisi (Libur Minggu Dilewati):
+              </span>
+              <span id="prev-working-days" class="bg-indigo-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">12 Hari Kerja</span>
+            </div>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-2 pt-1">
+              <div class="bg-white p-2 rounded-lg border border-indigo-100">
+                <span class="block text-[10px] text-amber-700 font-bold">1. Target Potong</span>
+                <strong id="prev-potong" class="text-slate-900">-</strong>
+              </div>
+              <div class="bg-white p-2 rounded-lg border border-indigo-100">
+                <span class="block text-[10px] text-blue-700 font-bold">2. Target Jahit</span>
+                <strong id="prev-jahit" class="text-slate-900">-</strong>
+              </div>
+              <div class="bg-white p-2 rounded-lg border border-indigo-100">
+                <span class="block text-[10px] text-purple-700 font-bold">3. Target Sablon</span>
+                <strong id="prev-sablon" class="text-slate-900">-</strong>
+              </div>
+              <div class="bg-white p-2 rounded-lg border border-indigo-100">
+                <span class="block text-[10px] text-red-600 font-bold">4. Wajib Kirim (H-0)</span>
+                <strong id="prev-h0" class="text-red-700">-</strong>
+              </div>
+            </div>
+            <p class="text-[10px] text-indigo-700">*Divisi Sablon mencakup: Desain/Afdruk Screen &rarr; Pengerjaan Sablon &rarr; Pengeringan Tinta &amp; Cuci Screen (maks. H-1).</p>
           </div>
 
           <!-- ROW 3: SPESIFIKASI PRODUK & KAIN -->
@@ -510,11 +690,14 @@
             </div>
           </div>
 
-          <!-- DESAIN / MOCKUP UPLOAD -->
+          <!-- DESAIN / MOCKUP UPLOAD (HD COMPRESSED) -->
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">UNGGAH FOTO DESAIN / MOCKUP (Maks 2 Foto)</label>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block text-xs font-bold text-slate-700">UNGGAH FOTO DESAIN / MOCKUP (Maks 2 Foto)</label>
+              <span class="text-[10px] text-emerald-700 font-semibold bg-emerald-50 px-2 py-0.5 rounded">Otomatis HD Tajam (1200px)</span>
+            </div>
             <input type="file" id="design_files" accept="image/*" multiple onchange="handleImageUpload(event)" class="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-brand-50 file:text-brand-700 hover:file:bg-brand-100">
-            <div id="imagePreviewContainer" class="flex gap-2 mt-2"></div>
+            <div id="imagePreviewContainer" class="flex gap-3 mt-2.5"></div>
           </div>
 
           <!-- CATATAN KHUSUS -->
@@ -638,18 +821,22 @@
       <form id="editOrderForm" onsubmit="handleEditFormSubmit(event)" class="space-y-4">
         <input type="hidden" id="edit_order_id">
         
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
           <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">NO. ANTREAN</label>
+            <input type="text" id="edit_queue_number" required class="w-full text-sm font-black text-brand-700 p-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none">
+          </div>
+          <div class="md:col-span-2">
             <label class="block text-xs font-bold text-slate-700 mb-1">NAMA PEMESAN / SEKOLAH <span class="text-red-500">*</span></label>
             <input type="text" id="edit_customer_name" required class="w-full text-sm p-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none">
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">NO. TELEPON / WHATSAPP</label>
-            <input type="tel" id="edit_phone" class="w-full text-sm p-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none">
           </div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">NO. TELEPON / WHATSAPP</label>
+            <input type="tel" id="edit_phone" class="w-full text-sm p-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none">
+          </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">DEADLINE KIRIM <span class="text-red-500">*</span></label>
             <input type="date" id="edit_deadline_date" required class="w-full text-sm p-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none">
@@ -664,6 +851,9 @@
               <option value="Selesai">5. Selesai</option>
             </select>
           </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">SUMBER ORDER</label>
             <select id="edit_order_source" class="w-full text-sm p-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none bg-white">
@@ -674,9 +864,6 @@
               <option value="Offline">Offline / Toko</option>
             </select>
           </div>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">JENJANG SEKOLAH</label>
             <select id="edit_school_level" class="w-full text-sm p-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none bg-white">
@@ -689,16 +876,23 @@
             </select>
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">JENIS &amp; WARNA KAIN</label>
-            <input type="text" id="edit_fabric_color" class="w-full text-sm p-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none">
-          </div>
-          <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">KELENGKAPAN</label>
             <select id="edit_completeness_type" onchange="calculateEditLaborFees()" class="w-full text-sm p-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none bg-white">
               <option value="Satu Stel">Satu Stel (Baju + Celana)</option>
               <option value="Baju Saja">Baju Saja</option>
               <option value="Celana Saja">Celana Saja</option>
             </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">JENIS PRODUK</label>
+            <input type="text" id="edit_product_type" class="w-full text-sm p-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">JENIS &amp; WARNA KAIN</label>
+            <input type="text" id="edit_fabric_color" class="w-full text-sm p-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none">
           </div>
         </div>
 
@@ -758,6 +952,16 @@
           </div>
         </div>
 
+        <!-- EDIT / GANTI FOTO DESAIN -->
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="block text-xs font-bold text-slate-700">FOTO DESAIN / MOCKUP (Ganti jika ada revisi)</label>
+            <button type="button" onclick="clearEditImages()" class="text-[11px] text-red-600 hover:underline font-semibold">Hapus Foto</button>
+          </div>
+          <input type="file" id="edit_design_files" accept="image/*" multiple onchange="handleEditImageUpload(event)" class="w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-amber-100 file:text-amber-800 hover:file:bg-amber-200">
+          <div id="editImagePreviewContainer" class="flex gap-2 mt-1"></div>
+        </div>
+
         <div class="bg-amber-50/60 p-3 rounded-xl border border-amber-200/60 space-y-1 text-xs">
           <div class="flex justify-between">
             <span class="text-slate-600">Total Unit / PCS Internal:</span>
@@ -808,18 +1012,169 @@
 
   <!-- JAVASCRIPT LOGIC -->
   <script>
-    const LOCAL_ORDERS_KEY = "rr_local_production_orders_v3";
-    const STORAGE_MODE_KEY = "rr_storage_mode_v3";
+    const LOCAL_ORDERS_KEY = "rr_local_production_orders_v4";
+    const STORAGE_MODE_KEY = "rr_storage_mode_v4";
+    const QUEUE_COUNTER_KEY = "rr_queue_counter_v4";
+    const ADMIN_PIN_KEY = "rr_admin_pin_v4";
+    const LABOR_RATES_KEY = "rr_labor_rates_v4";
+    const VIEW_MODE_KEY = "rr_dashboard_view_v4";
+
+    const DEFAULT_RATES = {
+      potong_stel: 3000,
+      potong_pcs: 1000,
+      jahit_stel: 7000,
+      jahit_pcs: 3500,
+      sablon_2loc: 2000,
+      sablon_1loc: 1000,
+      packing_stel: 500,
+      packing_pcs: 250
+    };
 
     let storageMode = localStorage.getItem(STORAGE_MODE_KEY) || "local";
+    let dashboardView = localStorage.getItem(VIEW_MODE_KEY) || "list"; // 'list' (default) or 'kanban'
+    let activeStageFilter = "ALL";
     let supabaseClient = null;
     let currentOrders = [];
-    let base64Images = [];
-    let rawImageFiles = [];
+
+    // Image state (Input & Edit)
+    let compressedBase64Images = [];
+    let compressedBlobs = [];
+    let editCurrentImages = [];
+    let editNewBlobs = [];
+    let editImagesModified = false;
+
     let currentLkpOrder = null;
     let deleteTargetId = null;
 
-    // --- ZONA WAKTU WIB (ASIA/JAKARTA) HELPERS ---
+    // Admin PIN state
+    let isAdminUnlocked = false;
+    let pendingAdminCallback = null;
+
+    // Zoom modal state
+    let zoomImageList = [];
+    let zoomCurrentIndex = 0;
+    let isZoomedIn = false;
+
+    // --- LABOR RATES HELPER ---
+    function getLaborRates() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(LABOR_RATES_KEY));
+        return { ...DEFAULT_RATES, ...(saved || {}) };
+      } catch (e) {
+        return { ...DEFAULT_RATES };
+      }
+    }
+
+    function loadRatesIntoConfigForm() {
+      const r = getLaborRates();
+      document.getElementById("rate_potong_stel").value = r.potong_stel;
+      document.getElementById("rate_potong_pcs").value = r.potong_pcs;
+      document.getElementById("rate_jahit_stel").value = r.jahit_stel;
+      document.getElementById("rate_jahit_pcs").value = r.jahit_pcs;
+      document.getElementById("rate_sablon_2loc").value = r.sablon_2loc;
+      document.getElementById("rate_sablon_1loc").value = r.sablon_1loc;
+      document.getElementById("rate_packing_stel").value = r.packing_stel;
+      document.getElementById("rate_packing_pcs").value = r.packing_pcs;
+    }
+
+    function saveLaborRates() {
+      const rates = {
+        potong_stel: parseInt(document.getElementById("rate_potong_stel").value) || 0,
+        potong_pcs: parseInt(document.getElementById("rate_potong_pcs").value) || 0,
+        jahit_stel: parseInt(document.getElementById("rate_jahit_stel").value) || 0,
+        jahit_pcs: parseInt(document.getElementById("rate_jahit_pcs").value) || 0,
+        sablon_2loc: parseInt(document.getElementById("rate_sablon_2loc").value) || 0,
+        sablon_1loc: parseInt(document.getElementById("rate_sablon_1loc").value) || 0,
+        packing_stel: parseInt(document.getElementById("rate_packing_stel").value) || 0,
+        packing_pcs: parseInt(document.getElementById("rate_packing_pcs").value) || 0
+      };
+      localStorage.setItem(LABOR_RATES_KEY, JSON.stringify(rates));
+      calculateLaborFees();
+      showToast("Tarif upah borongan berhasil diperbarui!", "success");
+    }
+
+    function resetDefaultRates() {
+      localStorage.setItem(LABOR_RATES_KEY, JSON.stringify(DEFAULT_RATES));
+      loadRatesIntoConfigForm();
+      calculateLaborFees();
+      showToast("Tarif upah dikembalikan ke pengaturan awal.", "info");
+    }
+
+    // --- ADMIN PIN PROTECTION ---
+    function getAdminPin() {
+      return localStorage.getItem(ADMIN_PIN_KEY) || "1234";
+    }
+
+    function requireAdmin(callback, description = "Masukkan 4 digit PIN Admin untuk melanjutkan.") {
+      if (isAdminUnlocked) {
+        callback();
+        return;
+      }
+      pendingAdminCallback = callback;
+      document.getElementById("pinModalDesc").innerText = description;
+      document.getElementById("adminPinInput").value = "";
+      document.getElementById("pinModal").classList.remove("hidden");
+      setTimeout(() => document.getElementById("adminPinInput").focus(), 50);
+    }
+
+    function closePinModal() {
+      pendingAdminCallback = null;
+      document.getElementById("pinModal").classList.add("hidden");
+    }
+
+    function verifyAdminPin(e) {
+      e.preventDefault();
+      const entered = document.getElementById("adminPinInput").value.trim();
+      if (entered === getAdminPin()) {
+        isAdminUnlocked = true;
+        updateAdminLockUI();
+        const cb = pendingAdminCallback;
+        closePinModal();
+        showToast("Akses Admin dibuka.", "success");
+        if (cb) cb();
+      } else {
+        showToast("PIN Admin salah!", "error");
+        document.getElementById("adminPinInput").value = "";
+        document.getElementById("adminPinInput").focus();
+      }
+    }
+
+    function toggleAdminLock() {
+      if (isAdminUnlocked) {
+        isAdminUnlocked = false;
+        updateAdminLockUI();
+        // Jika sedang berada di tab Rekap Upah, kembalikan ke Lantai Produksi
+        if (!document.getElementById("view-wages").classList.contains("hidden")) {
+          switchTab("dashboard");
+        }
+        showToast("Mode Admin dikunci kembali.", "info");
+      } else {
+        requireAdmin(() => {}, "Masukkan PIN Admin untuk mengaktifkan Mode Admin.");
+      }
+    }
+
+    function updateAdminLockUI() {
+      const btn = document.getElementById("adminLockStatusBtn");
+      if (!btn) return;
+      if (isAdminUnlocked) {
+        btn.innerHTML = `<i data-lucide="unlock" class="w-3 h-3 text-emerald-400"></i> <span class="text-emerald-300">Admin Aktif</span>`;
+      } else {
+        btn.innerHTML = `<i data-lucide="lock" class="w-3 h-3 text-amber-400"></i> <span>Mode Operator</span>`;
+      }
+      lucide.createIcons();
+    }
+
+    function saveNewAdminPin() {
+      const newPin = document.getElementById("newAdminPinInput").value.trim();
+      if (!/^\d{4,6}$/.test(newPin)) {
+        return showToast("PIN harus berupa 4 sampai 6 digit angka!", "error");
+      }
+      localStorage.setItem(ADMIN_PIN_KEY, newPin);
+      document.getElementById("newAdminPinInput").value = "";
+      showToast("PIN Admin baru berhasil disimpan!", "success");
+    }
+
+    // --- ZONA WAKTU WIB & WORKING DAYS (SKIP MINGGU) HELPERS ---
     function getTodayWIB() {
       return new Intl.DateTimeFormat('en-CA', {
         timeZone: 'Asia/Jakarta',
@@ -829,109 +1184,271 @@
       }).format(new Date());
     }
 
-    function addDaysToDateStr(dateStr, days) {
+    function addCalendarDays(dateStr, days) {
       if (!dateStr) return "-";
       const [y, m, d] = dateStr.split('-').map(Number);
       const dt = new Date(Date.UTC(y, m - 1, d + days));
       return dt.toISOString().split('T')[0];
     }
 
+    // Menambah/mengurangi HARI KERJA (otomatis melewati hari Minggu / UTCDay === 0)
+    function addWorkingDays(dateStr, workingDays) {
+      if (!dateStr || dateStr === "-") return "-";
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d));
+      if (workingDays === 0) return dateStr;
+
+      const step = workingDays > 0 ? 1 : -1;
+      let remaining = Math.abs(workingDays);
+
+      while (remaining > 0) {
+        dt.setUTCDate(dt.getUTCDate() + step);
+        if (dt.getUTCDay() !== 0) { // Lewati hari Minggu
+          remaining--;
+        }
+      }
+      return dt.toISOString().split('T')[0];
+    }
+
+    // Menghitung selisih HARI KERJA dari startDateStr menuju endDateStr (skip Minggu)
+    function countWorkingDaysBetween(startDateStr, endDateStr) {
+      if (!startDateStr || !endDateStr) return 0;
+      if (startDateStr === endDateStr) return 0;
+
+      const [sy, sm, sd] = startDateStr.split('-').map(Number);
+      const [ey, em, ed] = endDateStr.split('-').map(Number);
+      const startDt = new Date(Date.UTC(sy, sm - 1, sd));
+      const endDt = new Date(Date.UTC(ey, em - 1, ed));
+
+      const forward = endDt >= startDt;
+      const step = forward ? 1 : -1;
+      let count = 0;
+      const cur = new Date(startDt.getTime());
+
+      while (cur.getTime() !== endDt.getTime()) {
+        cur.setUTCDate(cur.getUTCDate() + step);
+        if (cur.getUTCDay() !== 0) {
+          count += step;
+        }
+      }
+      return count;
+    }
+
+    function workingDaysDiffFromTodayWIB(targetDateStr) {
+      return countWorkingDaysBetween(getTodayWIB(), targetDateStr);
+    }
+
     function formatDateIndo(dateStr) {
+      if (!dateStr || dateStr === "-" || dateStr.includes("TIDAK")) return dateStr || "-";
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const months = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agt", "Sep", "Okt", "Nov", "Des"];
+      const days = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+      const dt = new Date(Date.UTC(y, m - 1, d));
+      return `${days[dt.getUTCDay()]}, ${String(d).padStart(2, '0')} ${months[m - 1]} ${y}`;
+    }
+
+    function formatDateShort(dateStr) {
       if (!dateStr || dateStr === "-") return "-";
       const [y, m, d] = dateStr.split('-').map(Number);
       const months = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agt", "Sep", "Okt", "Nov", "Des"];
-      return `${String(d).padStart(2, '0')} ${months[m - 1]} ${y}`;
+      return `${String(d).padStart(2, '0')} ${months[m - 1]}`;
     }
 
-    function diffDaysWIB(targetDateStr) {
-      if (!targetDateStr) return 999;
-      const todayStr = getTodayWIB();
-      const [ty, tm, td] = todayStr.split('-').map(Number);
-      const [dy, dm, dd] = targetDateStr.split('-').map(Number);
-      const utcToday = Date.UTC(ty, tm - 1, td);
-      const utcTarget = Date.UTC(dy, dm - 1, dd);
-      return Math.round((utcTarget - utcToday) / 86400000);
+    // --- KALKULASI PEMBAGIAN RATA 12 HARI KERJA KE 4 DIVISI (3 HK/DIVISI, SABLON MAKS H-1) ---
+    function getDivisionMilestones(deadlineStr, isSablon, createdAtStr = null) {
+      if (!deadlineStr) return { potong: "-", jahit: "-", sablon: "-", kirim: "-", totalWorkingDays: 0 };
+
+      const startStr = createdAtStr ? createdAtStr.split('T')[0] : getTodayWIB();
+      const totalHK = Math.max(1, countWorkingDaysBetween(startStr, deadlineStr));
+
+      if (isSablon) {
+        // Standar PO 14 hari kalender = 12 hari kerja -> dibagi rata 3 HK per divisi:
+        // Potong: selesai 9 HK sebelum kirim | Jahit: 6 HK sebelum kirim | Sablon: 3 HK sebelum kirim (maks H-1) | Packing: H-0
+        if (totalHK >= 12) {
+          return {
+            potong: addWorkingDays(deadlineStr, -9),
+            jahit: addWorkingDays(deadlineStr, -6),
+            sablon: addWorkingDays(deadlineStr, -3),
+            kirim: deadlineStr,
+            totalWorkingDays: totalHK
+          };
+        } else {
+          // Order kilat (< 12 HK): bagi proporsional 4 divisi, namun Sablon tetap dikunci maksimal H-1 kerja
+          const q = Math.max(1, Math.floor(totalHK / 4));
+          const tSablon = addWorkingDays(deadlineStr, -q); // minimal -1 HK (H-1)
+          const tJahit = addWorkingDays(tSablon, -q);
+          const tPotong = addWorkingDays(tJahit, -q);
+          return {
+            potong: tPotong,
+            jahit: tJahit,
+            sablon: tSablon,
+            kirim: deadlineStr,
+            totalWorkingDays: totalHK
+          };
+        }
+      } else {
+        // Tanpa Sablon (3 divisi aktif: Potong, Jahit, Packing)
+        if (totalHK >= 12) {
+          return {
+            potong: addWorkingDays(deadlineStr, -8),
+            jahit: addWorkingDays(deadlineStr, -4),
+            sablon: null,
+            kirim: deadlineStr,
+            totalWorkingDays: totalHK
+          };
+        } else {
+          const q = Math.max(1, Math.floor(totalHK / 3));
+          const tJahit = addWorkingDays(deadlineStr, -q);
+          const tPotong = addWorkingDays(tJahit, -q);
+          return {
+            potong: tPotong,
+            jahit: tJahit,
+            sablon: null,
+            kirim: deadlineStr,
+            totalWorkingDays: totalHK
+          };
+        }
+      }
     }
 
-    function getDeadlineStatus(order) {
-      const diff = diffDaysWIB(order.deadline_date);
+    // --- STATUS PRIORITAS & PERINGATAN DINI PER DIVISI ---
+    function getStageDeadlineStatus(order) {
       const isSablon = order.screen_printing_status === "Sablon";
+      const milestones = getDivisionMilestones(order.deadline_date, isSablon, order.created_at);
       const stage = order.status_produksi;
 
-      if (diff < 0) {
+      let currentStageTarget = order.deadline_date;
+      let stageShortName = "KIRIM";
+
+      if (stage === "Antrean Potong") {
+        currentStageTarget = milestones.potong;
+        stageShortName = "POTONG";
+      } else if (stage === "Proses Jahit") {
+        currentStageTarget = milestones.jahit;
+        stageShortName = "JAHIT";
+      } else if (stage === "Proses Sablon") {
+        currentStageTarget = milestones.sablon || addWorkingDays(order.deadline_date, -1);
+        stageShortName = "SABLON";
+      } else if (stage === "Proses Packing") {
+        currentStageTarget = order.deadline_date;
+        stageShortName = "KIRIM";
+      }
+
+      const shipDiffHK = workingDaysDiffFromTodayWIB(order.deadline_date);
+      const stageDiffHK = workingDaysDiffFromTodayWIB(currentStageTarget);
+
+      // 1. Terlambat Kirim (H-0 terlewati)
+      if (shipDiffHK < 0) {
         return {
-          diff,
+          milestones,
+          currentStageTarget,
+          shipDiffHK,
+          stageDiffHK,
+          priorityScore: -1000 + shipDiffHK,
           isCritical: true,
-          badgeText: `TERLAMBAT ${Math.abs(diff)} HARI`,
+          stripeColor: "bg-red-600",
+          badgeText: `TERLAMBAT KIRIM ${Math.abs(shipDiffHK)} HK`,
           badgeClass: "bg-red-600 text-white",
           cardBorder: "border-red-400 ring-1 ring-red-200",
-          alertMsg: "Segera selesaikan & kirim hari ini!"
+          alertMsg: "BAHAYA: Sudah melewati tanggal batas kirim! Segera selesaikan & kirim."
         };
       }
-      if (diff === 0) {
+
+      // 2. Hari Kirim (H-0)
+      if (shipDiffHK === 0) {
         return {
-          diff,
+          milestones,
+          currentStageTarget,
+          shipDiffHK,
+          stageDiffHK,
+          priorityScore: -500,
           isCritical: true,
+          stripeColor: "bg-red-600",
           badgeText: "KIRIM HARI INI (H-0)",
           badgeClass: "bg-red-600 text-white",
           cardBorder: "border-red-400 ring-1 ring-red-200",
-          alertMsg: stage !== "Proses Packing" ? "BAHAYA: Belum masuk tahap Packing!" : "Wajib diserahkan ke kurir hari ini."
+          alertMsg: stage !== "Proses Packing" ? `KRITIS: Hari kirim tiba tapi barang masih di tahap ${stage}!` : "Wajib diserahkan ke kurir hari ini."
         };
       }
-      if (diff === 1) {
-        if (isSablon && (stage === "Antrean Potong" || stage === "Proses Jahit")) {
-          return {
-            diff,
-            isCritical: true,
-            badgeText: "H-1 • TELAT SABLON!",
-            badgeClass: "bg-red-600 text-white",
-            cardBorder: "border-red-400",
-            alertMsg: "Besok kirim! Wajib kebut Jahit & Sablon hari ini."
-          };
-        }
-        if (isSablon && stage === "Proses Sablon") {
-          return {
-            diff,
-            isCritical: true,
-            badgeText: "H-1 • DEADLINE SABLON",
-            badgeClass: "bg-amber-500 text-white",
-            cardBorder: "border-amber-400",
-            alertMsg: "Wajib selesai sablon hari ini agar tinta kering."
-          };
-        }
+
+      // 3. Peringatan Keras Jika Sablon Belum Selesai di H-1
+      if (isSablon && shipDiffHK === 1 && stage !== "Proses Packing") {
         return {
-          diff,
+          milestones,
+          currentStageTarget,
+          shipDiffHK,
+          stageDiffHK,
+          priorityScore: -400,
           isCritical: true,
-          badgeText: "H-1 • BESOK KIRIM",
+          stripeColor: "bg-red-600",
+          badgeText: `H-1 • KEJAR SABLON (${stageShortName})`,
+          badgeClass: "bg-red-600 text-white",
+          cardBorder: "border-red-400",
+          alertMsg: "Besok kirim! Sablon wajib selesai & kering hari ini (maks. H-1)."
+        };
+      }
+
+      // 4. Terlambat dari Jatah 3 Hari Kerja Divisi Saat Ini (Mencegah lupa di minggu pertama!)
+      if (stageDiffHK < 0) {
+        return {
+          milestones,
+          currentStageTarget,
+          shipDiffHK,
+          stageDiffHK,
+          priorityScore: -200 + stageDiffHK,
+          isCritical: true,
+          stripeColor: "bg-orange-600",
+          badgeText: `TELAT ${stageShortName} ${Math.abs(stageDiffHK)} HK`,
+          badgeClass: "bg-orange-600 text-white",
+          cardBorder: "border-orange-400",
+          alertMsg: `Target ${stageShortName} (${formatDateShort(currentStageTarget)}) terlewat! Kirim sisa ${shipDiffHK} HK lagi.`
+        };
+      }
+
+      // 5. Hari Terakhir Jatah Divisi Saat Ini
+      if (stageDiffHK === 0) {
+        return {
+          milestones,
+          currentStageTarget,
+          shipDiffHK,
+          stageDiffHK,
+          priorityScore: -100,
+          isCritical: true,
+          stripeColor: "bg-amber-500",
+          badgeText: `DEADLINE ${stageShortName} HARI INI`,
           badgeClass: "bg-amber-500 text-white",
           cardBorder: "border-amber-400",
-          alertMsg: "Pastikan selesai QC & Packing hari ini."
+          alertMsg: `Hari terakhir jatah ${stageShortName} agar divisi berikutnya tidak terburu-buru.`
         };
       }
-      if (diff === 2) {
-        if (isSablon && (stage === "Antrean Potong" || stage === "Proses Jahit")) {
-          return {
-            diff,
-            isCritical: true,
-            badgeText: "H-2 • TARGET JAHIT HARI INI",
-            badgeClass: "bg-amber-500 text-white",
-            cardBorder: "border-amber-300",
-            alertMsg: "Wajib selesai jahit hari ini agar besok masuk sablon."
-          };
-        }
+
+      // 6. H-1 Kerja Sebelum Deadline Divisi
+      if (stageDiffHK === 1) {
         return {
-          diff,
-          isCritical: true,
-          badgeText: "H-2 • ON TRACK",
+          milestones,
+          currentStageTarget,
+          shipDiffHK,
+          stageDiffHK,
+          priorityScore: 10 + shipDiffHK,
+          isCritical: false,
+          stripeColor: "bg-blue-500",
+          badgeText: `BESOK TARGET ${stageShortName}`,
           badgeClass: "bg-blue-100 text-blue-800",
           cardBorder: "border-slate-200",
           alertMsg: ""
         };
       }
+
+      // 7. Aman dalam jatah 3 HK divisi
       return {
-        diff,
+        milestones,
+        currentStageTarget,
+        shipDiffHK,
+        stageDiffHK,
+        priorityScore: 100 + (stageDiffHK * 10) + shipDiffHK,
         isCritical: false,
-        badgeText: `H-${diff} • AMAN`,
+        stripeColor: "bg-emerald-500",
+        badgeText: `AMAN • ${stageDiffHK} HK LAGI`,
         badgeClass: "bg-emerald-100 text-emerald-800",
         cardBorder: "border-slate-200/90",
         alertMsg: ""
@@ -954,10 +1471,12 @@
       updateWibClock();
       setInterval(updateWibClock, 30000);
 
-      const defaultDeadline = addDaysToDateStr(getTodayWIB(), 5);
+      // Default deadline 14 hari kalender (12 hari kerja) dari hari ini
+      const defaultDeadline = addCalendarDays(getTodayWIB(), 14);
       document.getElementById("deadline_date").value = defaultDeadline;
       updateDeadlineMilestonePreview();
       toggleSablonLocation();
+      setDashboardView(dashboardView, false);
 
       initDatabase();
     });
@@ -1001,6 +1520,97 @@
       }, 3500);
     }
 
+    // --- KOMPRESI FOTO HD PRODUKSI (1200PX, KUALITAS 82%) ---
+    function compressImageToHD(file, maxDim = 1200, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+          const img = new Image();
+          img.onload = function() {
+            let width = img.width;
+            let height = img.height;
+
+            if (width > maxDim || height > maxDim) {
+              if (width > height) {
+                height = Math.round((height * maxDim) / width);
+                width = maxDim;
+              } else {
+                width = Math.round((width * maxDim) / height);
+                height = maxDim;
+              }
+            }
+
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
+
+            const dataUrl = canvas.toDataURL("image/jpeg", quality);
+            canvas.toBlob((blob) => {
+              resolve({ dataUrl, blob });
+            }, "image/jpeg", quality);
+          };
+          img.onerror = reject;
+          img.src = evt.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // --- ZOOM GAMBAR FULLSCREEN ---
+    function openImageZoom(images, startIndex = 0, title = "Pratinjau Desain") {
+      if (!images || images.length === 0) return;
+      zoomImageList = images;
+      zoomCurrentIndex = startIndex;
+      isZoomedIn = false;
+
+      document.getElementById("zoomModalTitle").innerText = title;
+      updateZoomModalView();
+      document.getElementById("imageZoomModal").classList.remove("hidden");
+    }
+
+    function updateZoomModalView() {
+      const imgEl = document.getElementById("zoomModalImg");
+      imgEl.src = zoomImageList[zoomCurrentIndex];
+      imgEl.style.transform = isZoomedIn ? "scale(1.85)" : "scale(1)";
+      imgEl.style.cursor = isZoomedIn ? "zoom-out" : "zoom-in";
+
+      const btnZoom = document.getElementById("btnToggleZoom");
+      btnZoom.innerHTML = isZoomedIn
+        ? `<i data-lucide="minimize-2" class="w-3.5 h-3.5"></i> <span>Normal (1x)</span>`
+        : `<i data-lucide="maximize-2" class="w-3.5 h-3.5"></i> <span>Perbesar 2x</span>`;
+
+      const strip = document.getElementById("zoomThumbStrip");
+      if (zoomImageList.length > 1) {
+        strip.classList.remove("hidden");
+        strip.innerHTML = zoomImageList.map((src, idx) => `
+          <button type="button" onclick="selectZoomIndex(${idx})" class="p-1 rounded-lg border-2 ${idx === zoomCurrentIndex ? 'border-brand-500' : 'border-transparent opacity-60'}">
+            <img src="${escapeHtml(src)}" class="w-12 h-12 object-cover rounded">
+          </button>
+        `).join("");
+      } else {
+        strip.classList.add("hidden");
+      }
+      lucide.createIcons();
+    }
+
+    function selectZoomIndex(idx) {
+      zoomCurrentIndex = idx;
+      isZoomedIn = false;
+      updateZoomModalView();
+    }
+
+    function toggleZoomScale() {
+      isZoomedIn = !isZoomedIn;
+      updateZoomModalView();
+    }
+
+    function closeImageZoomModal() {
+      document.getElementById("imageZoomModal").classList.add("hidden");
+    }
+
     // --- DATABASE & STORAGE MODE MANAGEMENT ---
     async function initDatabase() {
       updateConnectionBadge();
@@ -1038,13 +1648,14 @@
       if (storageMode === "supabase") {
         badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Cloud Supabase`;
       } else {
-        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span> Mode Lokal (Browser)`;
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span> Mode Lokal`;
       }
     }
 
     function openConfigModal() {
       document.getElementById("supabaseUrlInput").value = localStorage.getItem("rr_supabase_url") || "";
       document.getElementById("supabaseKeyInput").value = localStorage.getItem("rr_supabase_key") || "";
+      loadRatesIntoConfigForm();
       updateModeButtonsUI();
       document.getElementById("configModal").classList.remove("hidden");
     }
@@ -1111,7 +1722,12 @@
     }
 
     function saveLocalOrders(orders) {
-      localStorage.setItem(LOCAL_ORDERS_KEY, JSON.stringify(orders));
+      try {
+        localStorage.setItem(LOCAL_ORDERS_KEY, JSON.stringify(orders));
+      } catch (e) {
+        showToast("Memori browser penuh! Unduh Backup JSON atau beralih ke Cloud Supabase.", "error");
+        throw e;
+      }
     }
 
     function exportBackupJSON() {
@@ -1149,7 +1765,7 @@
       reader.readAsText(file);
     }
 
-    // --- TABS NAVIGATION ---
+    // --- TABS & VIEW NAVIGATION ---
     function switchTab(tabName) {
       document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
       document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -1171,10 +1787,50 @@
       }
     }
 
-    // --- NOMOR ANTREAN OTOMATIS ---
+    function setDashboardView(view, shouldRender = true) {
+      dashboardView = view;
+      localStorage.setItem(VIEW_MODE_KEY, view);
+
+      const btnList = document.getElementById("btnViewList");
+      const btnKanban = document.getElementById("btnViewKanban");
+      const listContainer = document.getElementById("priorityListContainer");
+      const kanbanContainer = document.getElementById("kanbanBoardContainer");
+      const heading = document.getElementById("boardHeadingTitle");
+
+      if (view === "list") {
+        btnList.className = "w-1/2 py-1.5 px-2 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 transition bg-white text-brand-700 shadow-sm";
+        btnKanban.className = "w-1/2 py-1.5 px-2 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 transition text-slate-600 hover:text-slate-900";
+        listContainer.classList.remove("hidden");
+        kanbanContainer.classList.add("hidden");
+        heading.innerHTML = `<i data-lucide="flame" class="w-4 h-4 text-red-500"></i> Daftar Prioritas Produksi (Urut Target Divisi Terdekat)`;
+      } else {
+        btnKanban.className = "w-1/2 py-1.5 px-2 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 transition bg-white text-brand-700 shadow-sm";
+        btnList.className = "w-1/2 py-1.5 px-2 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 transition text-slate-600 hover:text-slate-900";
+        kanbanContainer.classList.remove("hidden");
+        listContainer.classList.add("hidden");
+        heading.innerHTML = `<i data-lucide="kanban" class="w-4 h-4 text-brand-600"></i> Papan Alur Produksi per Divisi`;
+      }
+
+      lucide.createIcons();
+      if (shouldRender) renderDashboard();
+    }
+
+    function setStageFilter(stage) {
+      activeStageFilter = stage;
+      document.querySelectorAll(".stage-pill").forEach(pill => {
+        pill.className = "stage-pill px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 whitespace-nowrap transition";
+      });
+      const activePill = document.getElementById(`pill-${stage}`);
+      if (activePill) {
+        activePill.className = "stage-pill px-3 py-1 rounded-full text-xs font-bold bg-slate-900 text-white whitespace-nowrap transition shadow-sm";
+      }
+      renderDashboard();
+    }
+
+    // --- NOMOR ANTREAN MONOTONIK (ANTI-KEMBAR SAAT ADA ORDER DIHAPUS) ---
     async function generateAutoQueueNumber() {
       const autoInput = document.getElementById("autoQueueInput");
-      let maxNum = 0;
+      let maxNum = parseInt(localStorage.getItem(QUEUE_COUNTER_KEY), 10) || 0;
 
       if (storageMode === "supabase" && supabaseClient) {
         try {
@@ -1198,24 +1854,37 @@
         });
       }
 
-      const nextStr = String(maxNum + 1).padStart(3, '0');
+      const nextNum = maxNum + 1;
+      const nextStr = String(nextNum).padStart(3, '0');
       autoInput.value = nextStr;
       return nextStr;
+    }
+
+    function commitQueueNumberUsed(queueStr) {
+      const n = parseInt(queueStr, 10);
+      const currentCounter = parseInt(localStorage.getItem(QUEUE_COUNTER_KEY), 10) || 0;
+      if (!isNaN(n) && n > currentCounter) {
+        localStorage.setItem(QUEUE_COUNTER_KEY, String(n));
+      }
     }
 
     // --- PREVIEW MILESTONE & KALKULASI UPAH ---
     function updateDeadlineMilestonePreview() {
       const deadline = document.getElementById("deadline_date").value;
       const isSablon = document.getElementById("screen_printing_status").value === "Sablon";
-      
-      document.getElementById("prev-h0").innerText = formatDateIndo(deadline);
-      document.getElementById("prev-h2").innerText = formatDateIndo(addDaysToDateStr(deadline, -2));
-      document.getElementById("prev-h1").innerText = isSablon 
-        ? formatDateIndo(addDaysToDateStr(deadline, -1)) 
-        : "Tidak Perlu (Langsung Packing)";
+      const ms = getDivisionMilestones(deadline, isSablon, getTodayWIB());
+
+      document.getElementById("prev-working-days").innerText = `${ms.totalWorkingDays} Hari Kerja`;
+      document.getElementById("prev-potong").innerText = formatDateIndo(ms.potong);
+      document.getElementById("prev-jahit").innerText = formatDateIndo(ms.jahit);
+      document.getElementById("prev-sablon").innerText = isSablon 
+        ? formatDateIndo(ms.sablon) 
+        : "Lewati (Polos)";
+      document.getElementById("prev-h0").innerText = formatDateIndo(ms.kirim);
     }
 
     function calculateLaborFees() {
+      const r = getLaborRates();
       const s = parseInt(document.getElementById("size_s").value) || 0;
       const m = parseInt(document.getElementById("size_m").value) || 0;
       const l = parseInt(document.getElementById("size_l").value) || 0;
@@ -1229,17 +1898,17 @@
       const isStel = completeness === "Satu Stel";
       const totalPcsInt = isStel ? totalUnit * 2 : totalUnit;
 
-      const upahPotong = totalUnit * (isStel ? 3000 : 1000);
-      const upahJahit = totalUnit * (isStel ? 7000 : 3500);
+      const upahPotong = totalUnit * (isStel ? r.potong_stel : r.potong_pcs);
+      const upahJahit = totalUnit * (isStel ? r.jahit_stel : r.jahit_pcs);
       
       const sablonStatus = document.getElementById("screen_printing_status").value;
       const sablonLoc = document.getElementById("screen_printing_location").value;
       let upahSablon = 0;
       if (sablonStatus === "Sablon") {
-        upahSablon = totalUnit * (sablonLoc === "Baju & Celana" ? 2000 : 1000);
+        upahSablon = totalUnit * (sablonLoc === "Baju & Celana" ? r.sablon_2loc : r.sablon_1loc);
       }
 
-      const upahPacking = totalUnit * (isStel ? 500 : 250);
+      const upahPacking = totalUnit * (isStel ? r.packing_stel : r.packing_pcs);
       const totalUpah = upahPotong + upahJahit + upahSablon + upahPacking;
 
       document.getElementById("preview-total-unit").innerText = `${totalUnit} ${isStel ? 'stel' : 'pcs'}`;
@@ -1264,47 +1933,57 @@
       calculateLaborFees();
     }
 
-    // --- HANDLE IMAGE UPLOAD (AMAN & TERPISAH DARI SIMPAN ORDER) ---
-    function handleImageUpload(e) {
+    // --- HANDLE IMAGE UPLOAD DENGAN KOMPRESI HD (1200PX) ---
+    async function handleImageUpload(e) {
       const files = Array.from(e.target.files).slice(0, 2);
-      rawImageFiles = files;
-      base64Images = [];
+      compressedBase64Images = [];
+      compressedBlobs = [];
       
       const previewContainer = document.getElementById("imagePreviewContainer");
-      previewContainer.innerHTML = "";
+      previewContainer.innerHTML = `<span class="text-xs text-slate-400">Memproses gambar HD...</span>`;
 
-      files.forEach(file => {
-        const reader = new FileReader();
-        reader.onload = function(evt) {
-          base64Images.push(evt.target.result);
-          const img = document.createElement("img");
-          img.src = evt.target.result;
-          img.className = "w-16 h-16 object-cover rounded-lg border border-slate-200 shadow-sm";
-          previewContainer.appendChild(img);
-        };
-        reader.readAsDataURL(file);
+      const results = [];
+      for (const file of files) {
+        try {
+          const res = await compressImageToHD(file, 1200, 0.82);
+          compressedBase64Images.push(res.dataUrl);
+          compressedBlobs.push(res.blob);
+          const sizeKB = Math.round(res.blob.size / 1024);
+          results.push({ dataUrl: res.dataUrl, sizeKB });
+        } catch (err) {
+          console.error("Gagal kompres gambar:", err);
+        }
+      }
+
+      previewContainer.innerHTML = "";
+      results.forEach((item, idx) => {
+        const wrap = document.createElement("div");
+        wrap.className = "relative group";
+        wrap.innerHTML = `
+          <img src="${item.dataUrl}" onclick="openImageZoom(compressedBase64Images, ${idx}, 'Pratinjau Upload')" class="w-20 h-20 object-cover rounded-xl border border-slate-200 shadow-sm cursor-zoom-in">
+          <span class="absolute bottom-1 right-1 bg-slate-900/80 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">${item.sizeKB} KB</span>
+        `;
+        previewContainer.appendChild(wrap);
       });
     }
 
-    async function uploadFilesSafely() {
-      if (!rawImageFiles || rawImageFiles.length === 0) return [];
+    async function uploadFilesSafely(blobsToUpload, base64Fallback) {
+      if (!blobsToUpload || blobsToUpload.length === 0) return [];
 
-      // Jika Mode Lokal, simpan preview base64 terkompresi ringan
       if (storageMode === "local" || !supabaseClient) {
-        return base64Images;
+        return base64Fallback;
       }
 
-      // Jika Cloud Supabase, coba unggah ke storage; jika gagal, JANGAN gagalkan penyimpanan order
       const uploadedUrls = [];
-      for (const file of rawImageFiles) {
+      for (let i = 0; i < blobsToUpload.length; i++) {
+        const blob = blobsToUpload[i];
         try {
-          const fileExt = file.name.split('.').pop();
-          const fileName = `${Date.now()}_${Math.random().toString(36).substring(2, 7)}.${fileExt}`;
+          const fileName = `${Date.now()}_${Math.random().toString(36).substring(2, 7)}.jpg`;
           const filePath = `designs/${fileName}`;
 
           const { error } = await supabaseClient.storage
             .from('produk-rairaka')
-            .upload(filePath, file);
+            .upload(filePath, blob, { contentType: 'image/jpeg' });
 
           if (error) throw error;
 
@@ -1316,8 +1995,8 @@
             uploadedUrls.push(publicURLData.publicUrl);
           }
         } catch (err) {
-          console.warn("Upload gambar dilewati karena bucket belum siap:", err.message);
-          showToast("Info: Foto gagal diunggah (bucket belum diatur), pesanan tetap disimpan.", "info");
+          console.warn("Upload gambar ke bucket dilewati, menggunakan fallback:", err.message);
+          if (base64Fallback[i]) uploadedUrls.push(base64Fallback[i]);
         }
       }
       return uploadedUrls;
@@ -1337,7 +2016,7 @@
       btnSubmit.innerHTML = `<i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i> Menyimpan Pesanan...`;
 
       try {
-        const imageUrls = await uploadFilesSafely();
+        const imageUrls = await uploadFilesSafely(compressedBlobs, compressedBase64Images);
         const queueNum = await generateAutoQueueNumber();
         const idPesanan = `PROD-${queueNum}`;
         const sablonStatus = document.getElementById("screen_printing_status").value;
@@ -1386,13 +2065,13 @@
           saveLocalOrders(existing);
         }
 
+        commitQueueNumberUsed(queueNum);
         showToast(`Pesanan #${queueNum} (${payload.customer_name}) masuk antrean!`, "success");
         
-        // Reset Form secara bersih tanpa menghilangkan kolom lokasi sablon
         document.getElementById("orderForm").reset();
-        document.getElementById("deadline_date").value = addDaysToDateStr(getTodayWIB(), 5);
-        base64Images = [];
-        rawImageFiles = [];
+        document.getElementById("deadline_date").value = addCalendarDays(getTodayWIB(), 14);
+        compressedBase64Images = [];
+        compressedBlobs = [];
         document.getElementById("imagePreviewContainer").innerHTML = "";
         toggleSablonLocation();
         calculateLaborFees();
@@ -1439,7 +2118,6 @@
     function getNextStage(order) {
       if (order.status_produksi === 'Antrean Potong') return 'Proses Jahit';
       if (order.status_produksi === 'Proses Jahit') {
-        // LOGIKA BERCABANG: Tanpa Sablon langsung melompat ke Packing!
         return order.screen_printing_status === 'Tanpa Sablon' ? 'Proses Packing' : 'Proses Sablon';
       }
       if (order.status_produksi === 'Proses Sablon') return 'Proses Packing';
@@ -1447,32 +2125,107 @@
       return null;
     }
 
+    function getPrevStage(order) {
+      if (order.status_produksi === 'Proses Jahit') return 'Antrean Potong';
+      if (order.status_produksi === 'Proses Sablon') return 'Proses Jahit';
+      if (order.status_produksi === 'Proses Packing') {
+        return order.screen_printing_status === 'Tanpa Sablon' ? 'Proses Jahit' : 'Proses Sablon';
+      }
+      if (order.status_produksi === 'Selesai') return 'Proses Packing';
+      return null;
+    }
+
+    function buildCompactSizeBadges(order, highlightNonZero = true) {
+      const sizes = [
+        { label: 'S', val: order.size_s || 0 },
+        { label: 'M', val: order.size_m || 0 },
+        { label: 'L', val: order.size_l || 0 },
+        { label: 'XL', val: order.size_xl || 0 },
+        { label: '2XL', val: order.size_2xl || 0 },
+        { label: '3XL', val: order.size_3xl || 0 },
+        { label: '4XL', val: order.size_4xl || 0 }
+      ];
+      const active = sizes.filter(s => s.val > 0);
+      if (active.length === 0) return `<span class="text-slate-400">0 pcs</span>`;
+      return active.map(s => `<span class="bg-slate-100 border border-slate-200 text-slate-800 px-1.5 py-0.5 rounded font-bold text-[10px]">${s.label}:${s.val}</span>`).join(' ');
+    }
+
+    function renderCuttingSummaryWidget(allActive) {
+      const cuttingOrders = allActive.filter(o => o.status_produksi === 'Antrean Potong');
+      const totalCutUnits = cuttingOrders.reduce((acc, o) => acc + (o.total_unit || 0), 0);
+
+      document.getElementById("cut-summary-count").innerText = `${cuttingOrders.length} Order (${totalCutUnits} Unit)`;
+
+      const sums = { S: 0, M: 0, L: 0, XL: 0, '2XL': 0, '3XL': 0, '4XL': 0 };
+      cuttingOrders.forEach(o => {
+        sums.S += (o.size_s || 0);
+        sums.M += (o.size_m || 0);
+        sums.L += (o.size_l || 0);
+        sums.XL += (o.size_xl || 0);
+        sums['2XL'] += (o.size_2xl || 0);
+        sums['3XL'] += (o.size_3xl || 0);
+        sums['4XL'] += (o.size_4xl || 0);
+      });
+
+      const sizesContainer = document.getElementById("cut-summary-sizes");
+      if (cuttingOrders.length === 0) {
+        sizesContainer.innerHTML = `<span class="text-amber-700/70 font-medium">Semua antrean sudah selesai dipotong.</span>`;
+        return;
+      }
+
+      sizesContainer.innerHTML = Object.entries(sums).map(([sz, qty]) => {
+        if (qty === 0) {
+          return `<span class="px-2 py-1 rounded-lg bg-white/50 text-amber-900/40 border border-amber-200/50">${sz}: -</span>`;
+        }
+        return `<span class="px-2 py-1 rounded-lg bg-white text-amber-950 border border-amber-300 shadow-xs">${sz}: ${qty}</span>`;
+      }).join('');
+    }
+
     function renderDashboard() {
       const allActive = currentOrders.filter(o => o.status_produksi !== 'Selesai');
       
-      // Update Metrics dari seluruh pesanan aktif
+      // Update Metrics
       document.getElementById("metric-active-orders").innerText = allActive.length;
       let totalUnits = 0;
       let criticalCount = 0;
       let sablonCount = 0;
 
+      const stageCounts = {
+        'Antrean Potong': 0,
+        'Proses Jahit': 0,
+        'Proses Sablon': 0,
+        'Proses Packing': 0
+      };
+
       allActive.forEach(o => {
         totalUnits += (o.total_unit || 0);
-        if (getDeadlineStatus(o).isCritical) criticalCount++;
+        if (getStageDeadlineStatus(o).isCritical) criticalCount++;
         if (o.screen_printing_status === 'Sablon') sablonCount++;
+        if (stageCounts[o.status_produksi] !== undefined) stageCounts[o.status_produksi]++;
       });
 
       document.getElementById("metric-total-units").innerText = `${totalUnits} unit`;
       document.getElementById("metric-urgent-orders").innerText = criticalCount;
       document.getElementById("metric-sablon-orders").innerText = sablonCount;
 
-      // Terapkan Filter & Pencarian untuk Papan Kanban
+      // Update Division Pills
+      document.getElementById("pill-count-ALL").innerText = allActive.length;
+      document.getElementById("pill-count-potong").innerText = stageCounts['Antrean Potong'];
+      document.getElementById("pill-count-jahit").innerText = stageCounts['Proses Jahit'];
+      document.getElementById("pill-count-sablon").innerText = stageCounts['Proses Sablon'];
+      document.getElementById("pill-count-packing").innerText = stageCounts['Proses Packing'];
+
+      // Render Cutting Summary Widget
+      renderCuttingSummaryWidget(allActive);
+
+      // Filter & Search
       const query = (document.getElementById("searchInput").value || "").toLowerCase().trim();
       const marketFilter = document.getElementById("filterMarketplace").value;
       const sablonFilter = document.getElementById("filterSablon").value;
       const urgencyFilter = document.getElementById("filterUrgency").value;
 
       const filteredActive = allActive.filter(o => {
+        const matchStage = activeStageFilter === "ALL" || o.status_produksi === activeStageFilter;
         const matchQuery = !query || 
           (o.customer_name || "").toLowerCase().includes(query) ||
           (o.queue_number || "").toLowerCase().includes(query) ||
@@ -1482,18 +2235,42 @@
         
         const matchMarket = marketFilter === "ALL" || o.order_source === marketFilter;
         const matchSablon = sablonFilter === "ALL" || o.screen_printing_status === sablonFilter;
-        const matchUrgency = urgencyFilter === "ALL" || getDeadlineStatus(o).isCritical;
+        const matchUrgency = urgencyFilter === "ALL" || getStageDeadlineStatus(o).isCritical;
 
-        return matchQuery && matchMarket && matchSablon && matchUrgency;
+        return matchStage && matchQuery && matchMarket && matchSablon && matchUrgency;
       });
 
+      // Urutkan berdasarkan urgensi tahap divisi saat ini paling mendesak di atas
+      filteredActive.sort((a, b) => {
+        const sa = getStageDeadlineStatus(a).priorityScore;
+        const sb = getStageDeadlineStatus(b).priorityScore;
+        if (sa !== sb) return sa - sb;
+        return (a.deadline_date || "").localeCompare(b.deadline_date || "");
+      });
+
+      // RENDER MODE 1: COMPACT PRIORITY LIST
+      const listContainer = document.getElementById("priorityListContainer");
+      listContainer.innerHTML = "";
+
+      if (filteredActive.length === 0) {
+        listContainer.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center text-slate-400 text-xs">
+            Tidak ada pesanan aktif yang cocok dengan filter saat ini.
+          </div>
+        `;
+      } else {
+        filteredActive.forEach(o => {
+          listContainer.appendChild(createPriorityRow(o));
+        });
+      }
+
+      // RENDER MODE 2: KANBAN BOARD
       const columns = {
         'Antrean Potong': document.getElementById("col-potong"),
         'Proses Jahit': document.getElementById("col-jahit"),
         'Proses Sablon': document.getElementById("col-sablon"),
         'Proses Packing': document.getElementById("col-packing")
       };
-
       const counts = {
         'Antrean Potong': document.getElementById("count-potong"),
         'Proses Jahit': document.getElementById("count-jahit"),
@@ -1506,34 +2283,160 @@
         counts[key].innerText = "0";
       });
 
-      const columnCounts = { 'Antrean Potong': 0, 'Proses Jahit': 0, 'Proses Sablon': 0, 'Proses Packing': 0 };
-
+      const colCounts = { 'Antrean Potong': 0, 'Proses Jahit': 0, 'Proses Sablon': 0, 'Proses Packing': 0 };
       filteredActive.forEach(o => {
         const col = columns[o.status_produksi];
         if (col) {
-          columnCounts[o.status_produksi]++;
-          col.appendChild(createOrderCard(o));
+          colCounts[o.status_produksi]++;
+          col.appendChild(createKanbanCard(o));
         }
       });
 
       Object.keys(counts).forEach(key => {
-        counts[key].innerText = columnCounts[key];
+        counts[key].innerText = colCounts[key];
       });
 
       lucide.createIcons();
     }
 
-    function createOrderCard(order) {
-      const card = document.createElement("div");
-      const dlStatus = getDeadlineStatus(order);
+    function getStageBadgeHtml(status) {
+      const map = {
+        'Antrean Potong': { text: '1. POTONG', cls: 'bg-amber-100 text-amber-900 border-amber-200' },
+        'Proses Jahit': { text: '2. JAHIT', cls: 'bg-blue-100 text-blue-900 border-blue-200' },
+        'Proses Sablon': { text: '3. SABLON', cls: 'bg-purple-100 text-purple-900 border-purple-200' },
+        'Proses Packing': { text: '4. PACKING', cls: 'bg-emerald-100 text-emerald-900 border-emerald-200' }
+      };
+      const info = map[status] || { text: status, cls: 'bg-slate-100 text-slate-800 border-slate-200' };
+      return `<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold border ${info.cls}">${info.text}</span>`;
+    }
+
+    // --- KOMPONEN BARIS COMPACT PRIORITY LIST ---
+    function createPriorityRow(order) {
+      const row = document.createElement("div");
+      const dl = getStageDeadlineStatus(order);
       const nextStage = getNextStage(order);
+      const prevStage = getPrevStage(order);
       const isTanpaSablon = order.screen_printing_status === "Tanpa Sablon";
+      const hasImg = order.design_images && order.design_images.length > 0;
 
-      card.className = `bg-white p-3.5 rounded-xl shadow-sm border ${dlStatus.cardBorder} hover:shadow-md transition space-y-2.5`;
+      row.className = `bg-white rounded-xl shadow-xs border ${dl.cardBorder} overflow-hidden hover:shadow-md transition flex items-stretch`;
 
-      const imgHtml = (order.design_images && order.design_images.length > 0) 
-        ? `<img src="${escapeHtml(order.design_images[0])}" class="w-11 h-11 object-cover rounded-lg border border-slate-200 shrink-0">`
-        : `<div class="w-11 h-11 rounded-lg bg-slate-100 flex items-center justify-center text-slate-400 shrink-0"><i data-lucide="shirt" class="w-5 h-5"></i></div>`;
+      let nextBtnLabel = nextStage ? nextStage.replace('Proses ', '') : '';
+      if (order.status_produksi === 'Proses Jahit' && isTanpaSablon) {
+        nextBtnLabel = "Packing (Polos)";
+      }
+
+      const imgHtml = hasImg
+        ? `<div onclick='openImageZoom(${JSON.stringify(order.design_images)}, 0, ${JSON.stringify("#" + order.queue_number + " - " + order.customer_name)})' class="relative w-14 h-14 md:w-16 md:h-16 rounded-xl overflow-hidden border border-slate-200 shrink-0 cursor-zoom-in group">
+             <img src="${escapeHtml(order.design_images[0])}" class="w-full h-full object-cover group-hover:scale-105 transition">
+             <span class="absolute bottom-0.5 right-0.5 bg-slate-900/75 text-white p-0.5 rounded"><i data-lucide="zoom-in" class="w-2.5 h-2.5"></i></span>
+           </div>`
+        : `<div class="w-14 h-14 md:w-16 md:h-16 rounded-xl bg-slate-100 flex items-center justify-center text-slate-400 shrink-0 border border-slate-200/60"><i data-lucide="shirt" class="w-6 h-6"></i></div>`;
+
+      row.innerHTML = `
+        <!-- LEFT URGENCY COLOR BAR -->
+        <div class="w-1.5 md:w-2 ${dl.stripeColor} shrink-0"></div>
+
+        <div class="flex-1 p-3 md:p-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3 min-w-0">
+          
+          <!-- LEFT & CENTER INFO -->
+          <div class="flex items-start gap-3 min-w-0 flex-1">
+            ${imgHtml}
+
+            <div class="min-w-0 flex-1 space-y-1.5">
+              <!-- TOP BADGES -->
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="bg-slate-900 text-white font-black text-xs px-2 py-0.5 rounded">#${escapeHtml(order.queue_number)}</span>
+                ${getStageBadgeHtml(order.status_produksi)}
+                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded ${dl.badgeClass}">${dl.badgeText}</span>
+                ${isTanpaSablon 
+                  ? `<span class="bg-slate-100 text-slate-600 text-[10px] font-bold px-2 py-0.5 rounded border border-slate-200">POLOS</span>`
+                  : `<span class="bg-purple-50 text-purple-800 text-[10px] font-bold px-2 py-0.5 rounded border border-purple-200">SABLON: ${escapeHtml(order.design_code || '-')}</span>`
+                }
+                <span class="text-[10px] font-semibold text-slate-400">• ${escapeHtml(order.order_source)}</span>
+              </div>
+
+              <!-- CUSTOMER & FABRIC -->
+              <div>
+                <h4 class="font-bold text-sm text-slate-900 leading-snug truncate" title="${escapeHtml(order.customer_name)}">
+                  ${escapeHtml(order.customer_name)} <span class="text-xs font-medium text-slate-500">(${escapeHtml(order.school_level)})</span>
+                </h4>
+                <p class="text-xs text-slate-600 truncate">
+                  <span class="font-semibold">${escapeHtml(order.completeness_type)}</span> • Kain: <strong class="text-slate-800">${escapeHtml(order.fabric_color || '-')}</strong>
+                </p>
+              </div>
+
+              <!-- SIZE PILLS & TARGET DATES -->
+              <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+                <span class="text-[11px] font-extrabold text-brand-700 bg-brand-50 px-2 py-0.5 rounded border border-brand-100">${order.total_unit} unit (${order.total_pcs_internal} pcs)</span>
+                ${buildCompactSizeBadges(order)}
+              </div>
+
+              ${dl.alertMsg ? `<div class="text-[11px] font-bold text-red-700 bg-red-50 border border-red-200 px-2.5 py-1 rounded-lg inline-block">${dl.alertMsg}</div>` : ''}
+            </div>
+          </div>
+
+          <!-- RIGHT DEADLINE & ACTION CONTROLS -->
+          <div class="flex flex-row lg:flex-col items-center lg:items-end justify-between gap-2 pt-2 lg:pt-0 border-t lg:border-t-0 border-slate-100 shrink-0">
+            <div class="text-left lg:text-right text-[11px] space-y-0.5">
+              <div class="text-slate-500">
+                Target Tahap Ini: <strong class="text-slate-900">${formatDateShort(dl.currentStageTarget)}</strong>
+              </div>
+              <div class="text-slate-500">
+                Wajib Kirim (H-0): <strong class="text-red-600">${formatDateIndo(order.deadline_date)}</strong>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <button onclick="openLkpModal('${order.id}')" class="px-2.5 py-1.5 text-brand-700 hover:bg-brand-100 font-bold text-xs bg-brand-50 border border-brand-200 rounded-lg flex items-center gap-1 transition" title="Cetak LKP Pekerja">
+                <i data-lucide="printer" class="w-3.5 h-3.5"></i> <span>LKP</span>
+              </button>
+
+              <button onclick="openEditModal('${order.id}')" class="p-1.5 text-slate-500 hover:text-amber-600 hover:bg-amber-50 border border-slate-200 rounded-lg transition" title="Edit Pesanan">
+                <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+              </button>
+
+              <button onclick="requireAdmin(() => confirmDeleteOrder('${order.id}'), 'Masukkan PIN Admin untuk menghapus pesanan ini.')" class="p-1.5 text-slate-500 hover:text-red-600 hover:bg-red-50 border border-slate-200 rounded-lg transition" title="Hapus Pesanan (Admin)">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+
+              ${prevStage ? `
+                <button onclick="updateOrderStatus('${order.id}', '${prevStage}')" class="p-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition border border-slate-200" title="Mundurkan ke: ${prevStage}">
+                  <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                </button>
+              ` : ''}
+
+              ${nextStage ? `
+                <button onclick="updateOrderStatus('${order.id}', '${nextStage}')" class="bg-slate-900 hover:bg-brand-600 text-white font-bold py-1.5 px-3 rounded-lg text-xs transition flex items-center gap-1 shadow-xs">
+                  <span>Lanjut: ${nextBtnLabel}</span>
+                  <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                </button>
+              ` : ''}
+            </div>
+          </div>
+
+        </div>
+      `;
+
+      return row;
+    }
+
+    // --- KOMPONEN KARTU KANBAN ---
+    function createKanbanCard(order) {
+      const card = document.createElement("div");
+      const dl = getStageDeadlineStatus(order);
+      const nextStage = getNextStage(order);
+      const prevStage = getPrevStage(order);
+      const isTanpaSablon = order.screen_printing_status === "Tanpa Sablon";
+      const hasImg = order.design_images && order.design_images.length > 0;
+
+      card.className = `bg-white p-3.5 rounded-xl shadow-xs border ${dl.cardBorder} hover:shadow-md transition space-y-2.5`;
+
+      const imgHtml = hasImg
+        ? `<div onclick='openImageZoom(${JSON.stringify(order.design_images)}, 0, ${JSON.stringify("#" + order.queue_number + " - " + order.customer_name)})' class="relative w-12 h-12 rounded-lg overflow-hidden border border-slate-200 shrink-0 cursor-zoom-in">
+             <img src="${escapeHtml(order.design_images[0])}" class="w-full h-full object-cover">
+           </div>`
+        : `<div class="w-12 h-12 rounded-lg bg-slate-100 flex items-center justify-center text-slate-400 shrink-0"><i data-lucide="shirt" class="w-5 h-5"></i></div>`;
 
       const sablonBadge = isTanpaSablon
         ? `<span class="bg-slate-200 text-slate-700 text-[10px] font-bold px-2 py-0.5 rounded">POLOS (TANPA SABLON)</span>`
@@ -1541,16 +2444,16 @@
 
       let nextBtnLabel = nextStage ? nextStage.replace('Proses ', '') : '';
       if (order.status_produksi === 'Proses Jahit' && isTanpaSablon) {
-        nextBtnLabel = "Packing (Langsung)";
+        nextBtnLabel = "Packing (Polos)";
       }
 
       card.innerHTML = `
         <div class="flex items-center justify-between gap-1">
-          <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md ${dlStatus.badgeClass}">${dlStatus.badgeText}</span>
+          <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md ${dl.badgeClass}">${dl.badgeText}</span>
           <span class="text-[10px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded">${escapeHtml(order.order_source)}</span>
         </div>
 
-        ${dlStatus.alertMsg ? `<div class="text-[10px] font-bold text-red-700 bg-red-50 border border-red-200 px-2 py-1 rounded-lg">${dlStatus.alertMsg}</div>` : ''}
+        ${dl.alertMsg ? `<div class="text-[10px] font-bold text-red-700 bg-red-50 border border-red-200 px-2 py-1 rounded-lg">${dl.alertMsg}</div>` : ''}
 
         <div class="flex items-start justify-between gap-2">
           <div class="flex items-start gap-2 min-w-0">
@@ -1569,16 +2472,16 @@
 
         <div class="bg-slate-50 p-2 rounded-lg text-[11px] font-medium text-slate-700 space-y-1">
           <div class="flex justify-between">
-            <span class="text-slate-500">Produk:</span>
-            <span class="font-bold">${escapeHtml(order.completeness_type)}</span>
-          </div>
-          <div class="flex justify-between">
             <span class="text-slate-500">Total Qty:</span>
             <span class="font-bold text-brand-600">${order.total_unit} unit (${order.total_pcs_internal} pcs)</span>
           </div>
           <div class="flex justify-between">
+            <span class="text-slate-500">Target Tahap:</span>
+            <span class="font-bold text-slate-800">${formatDateShort(dl.currentStageTarget)}</span>
+          </div>
+          <div class="flex justify-between">
             <span class="text-slate-500">Batas Kirim:</span>
-            <span class="font-bold text-slate-900">${formatDateIndo(order.deadline_date)}</span>
+            <span class="font-bold text-red-600">${formatDateIndo(order.deadline_date)}</span>
           </div>
         </div>
 
@@ -1591,13 +2494,18 @@
             <button onclick="openEditModal('${order.id}')" class="p-1.5 text-slate-400 hover:text-amber-600 hover:bg-amber-50 transition rounded-lg" title="Edit Pesanan">
               <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
             </button>
-            <button onclick="confirmDeleteOrder('${order.id}')" class="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 transition rounded-lg" title="Hapus Pesanan">
+            <button onclick="requireAdmin(() => confirmDeleteOrder('${order.id}'), 'Masukkan PIN Admin untuk menghapus pesanan ini.')" class="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 transition rounded-lg" title="Hapus Pesanan">
               <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
             </button>
           </div>
         </div>
 
         <div class="flex gap-1.5 pt-0.5">
+          ${prevStage ? `
+            <button onclick="updateOrderStatus('${order.id}', '${prevStage}')" class="p-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-bold text-xs transition flex items-center justify-center shrink-0" title="Mundurkan ke: ${prevStage}">
+              <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            </button>
+          ` : ''}
           ${order.phone ? `
             <a href="https://wa.me/${order.phone.replace(/[^0-9]/g,'')}?text=Halo%20${encodeURIComponent(order.customer_name)},%20update%20pesanan%20${encodeURIComponent(order.id_pesanan)}%20saat%20ini%20masuk%20tahap:%20*${encodeURIComponent(order.status_produksi)}*." target="_blank" class="p-2 bg-emerald-50 text-emerald-600 rounded-lg font-bold text-xs hover:bg-emerald-100 transition flex items-center justify-center shrink-0" title="Kirim Update WA">
               <i data-lucide="message-square" class="w-4 h-4"></i>
@@ -1709,7 +2617,7 @@
 
       historyOrders.forEach(o => {
         const card = document.createElement("div");
-        card.className = "bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex justify-between items-center gap-2";
+        card.className = "bg-white p-4 rounded-xl shadow-xs border border-slate-200 flex justify-between items-center gap-2";
         card.innerHTML = `
           <div class="min-w-0">
             <div class="flex items-center gap-2 mb-1">
@@ -1727,7 +2635,7 @@
             <button onclick="openEditModal('${o.id}')" class="p-2 text-slate-400 hover:text-amber-600 transition rounded-lg" title="Edit Pesanan">
               <i data-lucide="edit-3" class="w-4 h-4"></i>
             </button>
-            <button onclick="confirmDeleteOrder('${o.id}')" class="p-2 text-slate-400 hover:text-red-600 transition rounded-lg" title="Hapus Pesanan">
+            <button onclick="requireAdmin(() => confirmDeleteOrder('${o.id}'), 'Masukkan PIN Admin untuk menghapus riwayat pesanan.')" class="p-2 text-slate-400 hover:text-red-600 transition rounded-lg" title="Hapus Pesanan">
               <i data-lucide="trash-2" class="w-4 h-4"></i>
             </button>
           </div>
@@ -1744,6 +2652,7 @@
       if (!order) return;
 
       document.getElementById("edit_order_id").value = order.id;
+      document.getElementById("edit_queue_number").value = order.queue_number || "";
       document.getElementById("editModalSubhead").innerText = `Edit Order #${order.queue_number} (${order.id_pesanan})`;
       document.getElementById("edit_customer_name").value = order.customer_name || "";
       document.getElementById("edit_phone").value = order.phone || "";
@@ -1751,6 +2660,7 @@
       document.getElementById("edit_status_produksi").value = order.status_produksi || "Antrean Potong";
       document.getElementById("edit_order_source").value = order.order_source || "Shopee";
       document.getElementById("edit_school_level").value = order.school_level || "SD";
+      document.getElementById("edit_product_type").value = order.product_type || "Seragam Olahraga";
       document.getElementById("edit_fabric_color").value = order.fabric_color || "";
       document.getElementById("edit_completeness_type").value = order.completeness_type || "Satu Stel";
       document.getElementById("edit_screen_printing_status").value = order.screen_printing_status || "Tanpa Sablon";
@@ -1766,10 +2676,64 @@
       document.getElementById("edit_size_4xl").value = order.size_4xl || 0;
       document.getElementById("edit_notes").value = order.notes || "";
 
+      // Load existing images
+      editCurrentImages = Array.isArray(order.design_images) ? [...order.design_images] : [];
+      editNewBlobs = [];
+      editImagesModified = false;
+      document.getElementById("edit_design_files").value = "";
+      renderEditImagePreviews();
+
       toggleEditSablonLocation();
       calculateEditLaborFees();
 
       document.getElementById("editModal").classList.remove("hidden");
+    }
+
+    function renderEditImagePreviews() {
+      const container = document.getElementById("editImagePreviewContainer");
+      container.innerHTML = "";
+      if (editCurrentImages.length === 0) {
+        container.innerHTML = `<span class="text-[11px] text-slate-400 italic">Tidak ada foto desain.</span>`;
+        return;
+      }
+      editCurrentImages.forEach((src, idx) => {
+        const img = document.createElement("img");
+        img.src = src;
+        img.onclick = () => openImageZoom(editCurrentImages, idx, "Foto Desain Pesanan");
+        img.className = "w-16 h-16 object-cover rounded-lg border border-slate-200 shadow-xs cursor-zoom-in";
+        container.appendChild(img);
+      });
+    }
+
+    async function handleEditImageUpload(e) {
+      const files = Array.from(e.target.files).slice(0, 2);
+      if (files.length === 0) return;
+
+      editCurrentImages = [];
+      editNewBlobs = [];
+      editImagesModified = true;
+
+      const container = document.getElementById("editImagePreviewContainer");
+      container.innerHTML = `<span class="text-xs text-slate-400">Memproses gambar HD...</span>`;
+
+      for (const file of files) {
+        try {
+          const res = await compressImageToHD(file, 1200, 0.82);
+          editCurrentImages.push(res.dataUrl);
+          editNewBlobs.push(res.blob);
+        } catch (err) {
+          console.error(err);
+        }
+      }
+      renderEditImagePreviews();
+    }
+
+    function clearEditImages() {
+      editCurrentImages = [];
+      editNewBlobs = [];
+      editImagesModified = true;
+      document.getElementById("edit_design_files").value = "";
+      renderEditImagePreviews();
     }
 
     function closeEditModal() {
@@ -1791,6 +2755,7 @@
     }
 
     function calculateEditLaborFees() {
+      const r = getLaborRates();
       const s = parseInt(document.getElementById("edit_size_s").value) || 0;
       const m = parseInt(document.getElementById("edit_size_m").value) || 0;
       const l = parseInt(document.getElementById("edit_size_l").value) || 0;
@@ -1804,17 +2769,17 @@
       const isStel = completeness === "Satu Stel";
       const totalPcsInt = isStel ? totalUnit * 2 : totalUnit;
 
-      const upahPotong = totalUnit * (isStel ? 3000 : 1000);
-      const upahJahit = totalUnit * (isStel ? 7000 : 3500);
+      const upahPotong = totalUnit * (isStel ? r.potong_stel : r.potong_pcs);
+      const upahJahit = totalUnit * (isStel ? r.jahit_stel : r.jahit_pcs);
       
       const sablonStatus = document.getElementById("edit_screen_printing_status").value;
       const sablonLoc = document.getElementById("edit_screen_printing_location").value;
       let upahSablon = 0;
       if (sablonStatus === "Sablon") {
-        upahSablon = totalUnit * (sablonLoc === "Baju & Celana" ? 2000 : 1000);
+        upahSablon = totalUnit * (sablonLoc === "Baju & Celana" ? r.sablon_2loc : r.sablon_1loc);
       }
 
-      const upahPacking = totalUnit * (isStel ? 500 : 250);
+      const upahPacking = totalUnit * (isStel ? r.packing_stel : r.packing_pcs);
       const totalUpah = upahPotong + upahJahit + upahSablon + upahPacking;
 
       document.getElementById("edit-preview-total-unit").innerText = `${totalUnit} ${isStel ? 'stel' : 'pcs'} (${totalPcsInt} pcs int)`;
@@ -1829,19 +2794,28 @@
       const orderId = document.getElementById("edit_order_id").value;
       const calc = calculateEditLaborFees();
       const sablonStatus = document.getElementById("edit_screen_printing_status").value;
+      const newQueue = document.getElementById("edit_queue_number").value.trim();
 
       const btnSave = document.getElementById("btnSaveEditOrder");
       btnSave.disabled = true;
       btnSave.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Menyimpan...`;
 
       try {
+        let finalImages = editCurrentImages;
+        if (editImagesModified && editNewBlobs.length > 0) {
+          finalImages = await uploadFilesSafely(editNewBlobs, editCurrentImages);
+        }
+
         const payload = {
+          queue_number: newQueue,
+          id_pesanan: `PROD-${newQueue}`,
           customer_name: document.getElementById("edit_customer_name").value.trim(),
           phone: document.getElementById("edit_phone").value.trim(),
           deadline_date: document.getElementById("edit_deadline_date").value,
           status_produksi: document.getElementById("edit_status_produksi").value,
           order_source: document.getElementById("edit_order_source").value,
           school_level: document.getElementById("edit_school_level").value,
+          product_type: document.getElementById("edit_product_type").value.trim() || "Seragam Olahraga",
           fabric_color: document.getElementById("edit_fabric_color").value.trim(),
           completeness_type: document.getElementById("edit_completeness_type").value,
           screen_printing_status: sablonStatus,
@@ -1861,6 +2835,7 @@
           upah_sablon: calc.upahSablon,
           upah_packing: calc.upahPacking,
           total_upah_borongan: calc.totalUpah,
+          design_images: finalImages,
           notes: document.getElementById("edit_notes").value.trim()
         };
 
@@ -1879,6 +2854,7 @@
           }
         }
 
+        commitQueueNumberUsed(newQueue);
         showToast("Perubahan pesanan berhasil disimpan!", "success");
         closeEditModal();
         fetchOrders();
@@ -1941,26 +2917,39 @@
       }
     }
 
-    // --- LKP PEKERJA (TANPA RINCIAN UPAH + JADWAL TARGET DIVISI) ---
+    // --- LKP PEKERJA (GAMBAR BESAR HD + TABEL ANTI-SALAH BACA + TARGET 4 DIVISI) ---
+    function formatLkpSizeCell(val) {
+      const num = parseInt(val, 10) || 0;
+      if (num === 0) {
+        return `<td class="border border-slate-900 p-2 text-slate-300 font-normal">-</td>`;
+      }
+      return `<td class="border border-slate-900 p-2 bg-amber-50 text-slate-950 font-black text-sm">${num}</td>`;
+    }
+
     function openLkpModal(orderId) {
       const order = currentOrders.find(o => o.id === orderId);
       if (!order) return;
       currentLkpOrder = order;
 
       const isSablon = order.screen_printing_status === "Sablon";
-      const targetJahit = formatDateIndo(addDaysToDateStr(order.deadline_date, -2));
-      const targetSablon = isSablon ? formatDateIndo(addDaysToDateStr(order.deadline_date, -1)) : "TIDAK PERLU (LANGSUNG PACKING)";
-      const batasKirim = formatDateIndo(order.deadline_date);
+      const ms = getDivisionMilestones(order.deadline_date, isSablon, order.created_at);
 
       const printArea = document.getElementById("lkp-print-area");
 
       const imagesHtml = (order.design_images && order.design_images.length > 0)
-        ? `<div class="flex gap-3 justify-center my-3">${order.design_images.map(img => `<img src="${escapeHtml(img)}" class="h-32 object-contain rounded border border-slate-300">`).join('')}</div>`
+        ? `<div class="grid ${order.design_images.length > 1 ? 'grid-cols-2' : 'grid-cols-1'} gap-3 my-3">
+             ${order.design_images.map((img, idx) => `
+               <div class="border border-slate-300 rounded-lg p-1.5 bg-slate-50/40 flex flex-col items-center">
+                 <img src="${escapeHtml(img)}" onclick='openImageZoom(${JSON.stringify(order.design_images)}, ${idx}, ${JSON.stringify("LKP #" + order.queue_number + " - " + order.customer_name)})' class="max-h-52 w-auto object-contain cursor-zoom-in">
+                 <span class="text-[9px] text-slate-400 mt-1">Lampiran Desain #${idx + 1}</span>
+               </div>
+             `).join('')}
+           </div>`
         : `<p class="text-center text-[11px] text-slate-400 italic my-2 border border-dashed border-slate-200 py-2">Tanpa Lampiran Foto Mockup</p>`;
 
       printArea.innerHTML = `
         <div class="border-2 border-slate-900 p-4 font-sans text-slate-900">
-          <div class="text-center border-b-2 border-slate-900 pb-2.5 mb-3">
+          <div class="text-center border-b-2 border-slate-900 pb-2 mb-3">
             <h2 class="text-xl font-black tracking-wider">LEMBAR KERJA PRODUKSI (LKP)</h2>
             <p class="text-xs font-bold text-slate-700">RAI_RAKA APPAREL MANUFACTURING</p>
           </div>
@@ -1972,11 +2961,12 @@
               <p><strong>PEMESAN:</strong> ${escapeHtml(order.customer_name)}</p>
               <p><strong>JENJANG:</strong> ${escapeHtml(order.school_level)}</p>
             </div>
-            <div class="text-right space-y-1">
-              <p><strong>TGL INPUT:</strong> ${formatDateIndo((order.created_at || getTodayWIB()).split('T')[0])}</p>
-              <p class="text-blue-800 font-bold"><strong>TARGET JAHIT (H-2):</strong> ${targetJahit}</p>
-              <p class="text-purple-800 font-bold"><strong>TARGET SABLON (H-1):</strong> ${targetSablon}</p>
-              <p class="text-red-600 font-black text-sm"><strong>BATAS KIRIM (H-0):</strong> ${batasKirim}</p>
+            <div class="text-right space-y-0.5">
+              <p class="text-[11px] text-slate-600"><strong>TGL INPUT:</strong> ${formatDateIndo((order.created_at || getTodayWIB()).split('T')[0])}</p>
+              <p class="text-amber-800 font-bold text-[11px]"><strong>1. TARGET POTONG:</strong> ${formatDateIndo(ms.potong)}</p>
+              <p class="text-blue-800 font-bold text-[11px]"><strong>2. TARGET JAHIT:</strong> ${formatDateIndo(ms.jahit)}</p>
+              <p class="text-purple-800 font-bold text-[11px]"><strong>3. TARGET SABLON:</strong> ${isSablon ? formatDateIndo(ms.sablon) : 'LEWATI (POLOS)'}</p>
+              <p class="text-red-600 font-black text-sm pt-0.5"><strong>4. WAJIB KIRIM (H-0):</strong> ${formatDateIndo(ms.kirim)}</p>
             </div>
           </div>
 
@@ -2000,53 +2990,53 @@
             <table class="w-full text-center text-xs border-collapse border border-slate-900">
               <thead>
                 <tr class="bg-slate-900 text-white font-bold">
-                  <th class="border border-slate-900 p-1">S</th>
-                  <th class="border border-slate-900 p-1">M</th>
-                  <th class="border border-slate-900 p-1">L</th>
-                  <th class="border border-slate-900 p-1">XL</th>
-                  <th class="border border-slate-900 p-1">2XL</th>
-                  <th class="border border-slate-900 p-1">3XL</th>
-                  <th class="border border-slate-900 p-1">4XL</th>
-                  <th class="border border-slate-900 p-1 bg-slate-800">TOTAL UNIT</th>
-                  <th class="border border-slate-900 p-1 bg-slate-800">TOTAL PCS</th>
+                  <th class="border border-slate-900 p-1.5">S</th>
+                  <th class="border border-slate-900 p-1.5">M</th>
+                  <th class="border border-slate-900 p-1.5">L</th>
+                  <th class="border border-slate-900 p-1.5">XL</th>
+                  <th class="border border-slate-900 p-1.5">2XL</th>
+                  <th class="border border-slate-900 p-1.5">3XL</th>
+                  <th class="border border-slate-900 p-1.5">4XL</th>
+                  <th class="border border-slate-900 p-1.5 bg-slate-800">TOTAL UNIT</th>
+                  <th class="border border-slate-900 p-1.5 bg-slate-800">TOTAL PCS</th>
                 </tr>
               </thead>
               <tbody>
-                <tr class="font-bold">
-                  <td class="border border-slate-900 p-1.5">${order.size_s}</td>
-                  <td class="border border-slate-900 p-1.5">${order.size_m}</td>
-                  <td class="border border-slate-900 p-1.5">${order.size_l}</td>
-                  <td class="border border-slate-900 p-1.5">${order.size_xl}</td>
-                  <td class="border border-slate-900 p-1.5">${order.size_2xl}</td>
-                  <td class="border border-slate-900 p-1.5">${order.size_3xl}</td>
-                  <td class="border border-slate-900 p-1.5">${order.size_4xl}</td>
-                  <td class="border border-slate-900 p-1.5 bg-slate-100">${order.total_unit}</td>
-                  <td class="border border-slate-900 p-1.5 bg-slate-100">${order.total_pcs_internal}</td>
+                <tr>
+                  ${formatLkpSizeCell(order.size_s)}
+                  ${formatLkpSizeCell(order.size_m)}
+                  ${formatLkpSizeCell(order.size_l)}
+                  ${formatLkpSizeCell(order.size_xl)}
+                  ${formatLkpSizeCell(order.size_2xl)}
+                  ${formatLkpSizeCell(order.size_3xl)}
+                  ${formatLkpSizeCell(order.size_4xl)}
+                  <td class="border border-slate-900 p-2 bg-slate-200 font-black text-sm">${order.total_unit}</td>
+                  <td class="border border-slate-900 p-2 bg-slate-200 font-black text-sm">${order.total_pcs_internal}</td>
                 </tr>
               </tbody>
             </table>
           </div>
 
-          ${order.notes ? `<div class="my-3 p-2.5 border border-slate-900 bg-amber-50/40 text-xs"><strong>CATATAN KHUSUS PRODUKSI:</strong> ${escapeHtml(order.notes)}</div>` : ''}
+          ${order.notes ? `<div class="my-3 p-2.5 border-2 border-slate-900 bg-amber-50/60 text-xs"><strong>CATATAN KHUSUS PRODUKSI:</strong> ${escapeHtml(order.notes)}</div>` : ''}
 
           <!-- KOLOM KONTROL & PARAF PER DIVISI -->
           <div class="mt-3 pt-2 border-t border-slate-300">
-            <p class="text-[11px] font-bold mb-1.5">CHECKLIST SERAH TERIMA ANTAR DIVISI:</p>
+            <p class="text-[11px] font-bold mb-1.5">CHECKLIST SERAH TERIMA ANTAR DIVISI (JATAH RATA 3 HARI KERJA / DIVISI):</p>
             <table class="w-full text-center text-[11px] border-collapse border border-slate-900">
               <thead>
                 <tr class="bg-slate-100 font-bold">
                   <th class="border border-slate-900 p-1">1. Gudang &amp; Cutting</th>
                   <th class="border border-slate-900 p-1">2. Divisi Jahit</th>
-                  <th class="border border-slate-900 p-1">3. Divisi Sablon</th>
+                  <th class="border border-slate-900 p-1">3. Divisi Sablon<br><span class="text-[9px] font-normal">(Afdruk, Sablon, Kering &amp; Cuci Screen)</span></th>
                   <th class="border border-slate-900 p-1">4. QC &amp; Packing</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td class="border border-slate-900 h-12 align-bottom pb-1 text-[9px] text-slate-400">Paraf &amp; Tgl</td>
-                  <td class="border border-slate-900 h-12 align-bottom pb-1 text-[9px] text-slate-400">Paraf &amp; Tgl</td>
-                  <td class="border border-slate-900 h-12 align-bottom pb-1 text-[9px] text-slate-400">${isSablon ? 'Paraf &amp; Tgl' : 'LEWATI (POLOS)'}</td>
-                  <td class="border border-slate-900 h-12 align-bottom pb-1 text-[9px] text-slate-400">Paraf &amp; Tgl</td>
+                  <td class="border border-slate-900 h-14 align-bottom pb-1 text-[9px] text-slate-400">Paraf &amp; Tgl</td>
+                  <td class="border border-slate-900 h-14 align-bottom pb-1 text-[9px] text-slate-400">Paraf &amp; Tgl</td>
+                  <td class="border border-slate-900 h-14 align-bottom pb-1 text-[9px] text-slate-400">${isSablon ? 'Paraf &amp; Tgl (Maks H-1)' : 'LEWATI (POLOS)'}</td>
+                  <td class="border border-slate-900 h-14 align-bottom pb-1 text-[9px] text-slate-400">Paraf &amp; Tgl</td>
                 </tr>
               </tbody>
             </table>
@@ -2076,3 +3066,11 @@
   </script>
 </body>
 </html>
+'''
+
+output_path = "/mnt/data/Sistem_Produksi_LKP_v4.html"
+with open(output_path, "w", encoding="utf-8") as f:
+    f.write(html_content)
+
+print("Generated successfully:", output_path, "Size:", len(html_content))
+
