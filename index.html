@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Sistem Produksi & LKP v4.0 - RAI_RAKA OFFICIAL</title>
+  <title>Sistem Produksi & LKP v4.1 - RAI_RAKA OFFICIAL</title>
   
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -96,33 +96,17 @@
           <i data-lucide="sliders" class="w-6 h-6"></i>
           <div>
             <h3 class="text-lg font-bold text-slate-800">Pengaturan Sistem, Tarif & Database</h3>
-            <p class="text-[11px] text-slate-500">Atur mode penyimpanan, tarif upah borongan, PIN Admin, dan backup data.</p>
+            <p class="text-[11px] text-slate-500">Atur koneksi Cloud Supabase, tarif upah borongan, PIN Admin, dan backup data.</p>
           </div>
         </div>
         <button onclick="closeConfigModal()" class="p-1 text-slate-400 hover:text-slate-700 rounded-lg">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-
-      <!-- MODE SWITCH -->
-      <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2">
-        <span class="block text-xs font-bold text-slate-700">1. MODE PENYIMPANAN DATA:</span>
-        <div class="grid grid-cols-2 gap-2">
-          <button type="button" onclick="setStorageMode('local')" id="btnModeLocal" class="py-2.5 px-3 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1.5">
-            <i data-lucide="hard-drive" class="w-4 h-4"></i> Mode Lokal (Browser)
-          </button>
-          <button type="button" onclick="setStorageMode('supabase')" id="btnModeSupabase" class="py-2.5 px-3 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1.5">
-            <i data-lucide="cloud" class="w-4 h-4"></i> Cloud Supabase
-          </button>
-        </div>
-        <p class="text-[11px] text-slate-500 leading-relaxed">
-          *<strong>Mode Lokal</strong> menyimpan langsung di browser dengan kompresi HD otomatis. Gunakan <strong>Cloud Supabase</strong> untuk sinkronisasi real-time antar HP Admin & Kepala Produksi.
-        </p>
-      </div>
       
       <!-- SUPABASE FORM -->
-      <div id="supabaseConfigFields" class="space-y-3 bg-slate-50/60 p-3.5 rounded-xl border border-slate-200">
-        <span class="block text-xs font-bold text-slate-700">KONEKSI CLOUD SUPABASE:</span>
+      <div id="supabaseConfigFields" class="space-y-3 bg-slate-50/80 p-3.5 rounded-xl border border-slate-200">
+        <span class="block text-xs font-bold text-slate-700">1. KONEKSI CLOUD SUPABASE (REAL-TIME):</span>
         <div>
           <label class="block text-[11px] font-semibold text-slate-600 mb-1">SUPABASE PROJECT URL</label>
           <input type="text" id="supabaseUrlInput" placeholder="https://xxxx.supabase.co" class="w-full text-xs p-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none bg-white">
@@ -138,11 +122,11 @@
         <!-- SQL HELPER -->
         <details class="bg-slate-900 text-slate-200 rounded-xl p-3 text-xs">
           <summary class="font-bold cursor-pointer text-brand-300 flex items-center justify-between">
-            <span>Lihat Skrip SQL Tabel Supabase (Klik untuk buka)</span>
+            <span>Lihat Skrip SQL Tabel & Realtime Supabase (Klik untuk buka)</span>
           </summary>
           <div class="mt-2 space-y-2">
-            <p class="text-[11px] text-slate-400">Salin dan jalankan di menu <strong>SQL Editor</strong> pada proyek Supabase baru Anda:</p>
-            <pre id="sqlSetupCode" class="bg-slate-950 p-2.5 rounded-lg overflow-x-auto text-[10px] text-emerald-300 font-mono leading-relaxed">CREATE TABLE production_orders (
+            <p class="text-[11px] text-slate-400">Salin dan jalankan di menu <strong>SQL Editor</strong> pada proyek Supabase Anda:</p>
+            <pre id="sqlSetupCode" class="bg-slate-950 p-2.5 rounded-lg overflow-x-auto text-[10px] text-emerald-300 font-mono leading-relaxed">CREATE TABLE IF NOT EXISTS production_orders (
   id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
   created_at TIMESTAMPTZ DEFAULT now(),
   id_pesanan TEXT NOT NULL,
@@ -175,7 +159,10 @@
   notes TEXT,
   design_images JSONB DEFAULT '[]'::jsonb,
   status_produksi TEXT DEFAULT 'Antrean Potong'
-);</pre>
+);
+
+-- Aktifkan sinkronisasi Realtime antar perangkat:
+ALTER PUBLICATION supabase_realtime ADD TABLE production_orders;</pre>
             <button type="button" onclick="copySqlCode()" class="w-full py-1.5 bg-slate-800 hover:bg-slate-700 text-white rounded-lg font-bold text-[11px] flex items-center justify-center gap-1.5">
               <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin Skrip SQL
             </button>
@@ -263,7 +250,7 @@
         <div>
           <h1 class="font-bold text-base md:text-lg leading-tight flex items-center gap-2">
             RAI_RAKA OFFICIAL
-            <span class="bg-brand-500/20 text-brand-300 text-[10px] font-semibold px-2 py-0.5 rounded-full border border-brand-500/30">PROD v4.0</span>
+            <span class="bg-brand-500/20 text-brand-300 text-[10px] font-semibold px-2 py-0.5 rounded-full border border-brand-500/30">PROD v4.1</span>
           </h1>
           <p class="text-xs text-slate-400 flex items-center gap-2">
             <span>Sistem Produksi & LKP</span>
@@ -355,7 +342,7 @@
         </div>
       </div>
 
-      <!-- REKAP POTONG AKTIF (ANTI-MENUMPUK MINGGU PERTAMA) -->
+      <!-- REKAP POTONG AKTIF -->
       <div id="cuttingSummaryWidget" class="bg-gradient-to-r from-amber-50 to-orange-50/70 border border-amber-200/80 rounded-2xl p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div class="flex items-center gap-2.5">
           <div class="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-sm">
@@ -368,9 +355,7 @@
             <p class="text-[11px] text-amber-800">Jatah potong maks. 3 hari kerja pertama agar tidak menumpuk di akhir.</p>
           </div>
         </div>
-        <div id="cut-summary-sizes" class="flex flex-wrap gap-1.5 text-[11px] font-bold">
-          <!-- Diisi otomatis oleh JS -->
-        </div>
+        <div id="cut-summary-sizes" class="flex flex-wrap gap-1.5 text-[11px] font-bold"></div>
       </div>
 
       <!-- SEARCH, FILTER & VIEW SWITCHER BAR -->
@@ -451,9 +436,7 @@
       </div>
 
       <!-- VIEW MODE A: COMPACT PRIORITY LIST (DEFAULT) -->
-      <div id="priorityListContainer" class="space-y-2.5">
-        <!-- Diisi otomatis oleh JS -->
-      </div>
+      <div id="priorityListContainer" class="space-y-2.5"></div>
 
       <!-- VIEW MODE B: KANBAN BOARD -->
       <div id="kanbanBoardContainer" class="hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -567,7 +550,7 @@
             </div>
           </div>
 
-          <!-- PREVIEW MILESTONE 4 DIVISI (12 HARI KERJA / SKIP MINGGU) -->
+          <!-- PREVIEW MILESTONE 4 DIVISI -->
           <div id="milestonePreviewBox" class="bg-indigo-50/80 border border-indigo-200 rounded-xl p-3.5 text-xs space-y-2 text-indigo-950">
             <div class="flex items-center justify-between">
               <span class="font-bold text-indigo-800 flex items-center gap-1.5">
@@ -674,7 +657,7 @@
             </div>
           </div>
 
-          <!-- SUMMARY & ESTIMASI UPAH WORKER (HANYA TAMPIL DI ADMIN) -->
+          <!-- SUMMARY & ESTIMASI UPAH WORKER -->
           <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
             <div class="flex justify-between text-xs text-slate-600">
               <span>Total Unit Pemesanan:</span>
@@ -996,7 +979,7 @@
       </div>
       <div>
         <h3 class="text-base font-bold text-slate-800">Hapus Pesanan Ini?</h3>
-        <p id="deleteTargetText" class="text-xs text-slate-500 mt-1">Data pesanan akan dihapus secara permanen.</p>
+        <p id="deleteTargetText" class="text-xs text-slate-500 mt-1">Data pesanan &amp; foto desain akan dihapus permanen.</p>
       </div>
       <div class="flex gap-2 pt-2">
         <button onclick="closeDeleteModal()" class="w-1/2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl transition text-xs">Batal</button>
@@ -1012,12 +995,11 @@
 
   <!-- JAVASCRIPT LOGIC -->
   <script>
-    const LOCAL_ORDERS_KEY = "rr_local_production_orders_v4";
-    const STORAGE_MODE_KEY = "rr_storage_mode_v4";
     const QUEUE_COUNTER_KEY = "rr_queue_counter_v4";
     const ADMIN_PIN_KEY = "rr_admin_pin_v4";
     const LABOR_RATES_KEY = "rr_labor_rates_v4";
     const VIEW_MODE_KEY = "rr_dashboard_view_v4";
+    const STORAGE_BUCKET = "produk-rairaka";
 
     const DEFAULT_RATES = {
       potong_stel: 3000,
@@ -1030,15 +1012,17 @@
       packing_pcs: 250
     };
 
-    let storageMode = localStorage.getItem(STORAGE_MODE_KEY) || "local";
-    let dashboardView = localStorage.getItem(VIEW_MODE_KEY) || "list"; // 'list' (default) or 'kanban'
+    let dashboardView = localStorage.getItem(VIEW_MODE_KEY) || "list";
     let activeStageFilter = "ALL";
     let supabaseClient = null;
+    let realtimeChannel = null;
+    let realtimeDebounceTimer = null;
     let currentOrders = [];
 
     // Image state (Input & Edit)
     let compressedBase64Images = [];
     let compressedBlobs = [];
+    let editOriginalImages = [];
     let editCurrentImages = [];
     let editNewBlobs = [];
     let editImagesModified = false;
@@ -1054,6 +1038,29 @@
     let zoomImageList = [];
     let zoomCurrentIndex = 0;
     let isZoomedIn = false;
+
+    // --- GLOBAL EVENT DELEGATION UNTUK KLIK GAMBAR (ANTI-BUG TANDA PETIK) ---
+    document.addEventListener("click", (e) => {
+      const zoomTrigger = e.target.closest("[data-zoom-order-id]");
+      if (zoomTrigger) {
+        const orderId = zoomTrigger.getAttribute("data-zoom-order-id");
+        const idx = parseInt(zoomTrigger.getAttribute("data-zoom-index"), 10) || 0;
+        const prefix = zoomTrigger.getAttribute("data-zoom-prefix") || "";
+        const order = currentOrders.find(o => String(o.id) === String(orderId));
+        if (order && Array.isArray(order.design_images) && order.design_images.length > 0) {
+          openImageZoom(order.design_images, idx, `${prefix}#${order.queue_number} - ${order.customer_name}`);
+        }
+        return;
+      }
+
+      const uploadTrigger = e.target.closest("[data-zoom-upload-index]");
+      if (uploadTrigger) {
+        const idx = parseInt(uploadTrigger.getAttribute("data-zoom-upload-index"), 10) || 0;
+        if (compressedBase64Images.length > 0) {
+          openImageZoom(compressedBase64Images, idx, "Pratinjau Upload");
+        }
+      }
+    });
 
     // --- LABOR RATES HELPER ---
     function getLaborRates() {
@@ -1143,7 +1150,6 @@
       if (isAdminUnlocked) {
         isAdminUnlocked = false;
         updateAdminLockUI();
-        // Jika sedang berada di tab Rekap Upah, kembalikan ke Lantai Produksi
         if (!document.getElementById("view-wages").classList.contains("hidden")) {
           switchTab("dashboard");
         }
@@ -1191,7 +1197,6 @@
       return dt.toISOString().split('T')[0];
     }
 
-    // Menambah/mengurangi HARI KERJA (otomatis melewati hari Minggu / UTCDay === 0)
     function addWorkingDays(dateStr, workingDays) {
       if (!dateStr || dateStr === "-") return "-";
       const [y, m, d] = dateStr.split('-').map(Number);
@@ -1203,14 +1208,13 @@
 
       while (remaining > 0) {
         dt.setUTCDate(dt.getUTCDate() + step);
-        if (dt.getUTCDay() !== 0) { // Lewati hari Minggu
+        if (dt.getUTCDay() !== 0) {
           remaining--;
         }
       }
       return dt.toISOString().split('T')[0];
     }
 
-    // Menghitung selisih HARI KERJA dari startDateStr menuju endDateStr (skip Minggu)
     function countWorkingDaysBetween(startDateStr, endDateStr) {
       if (!startDateStr || !endDateStr) return 0;
       if (startDateStr === endDateStr) return 0;
@@ -1254,7 +1258,7 @@
       return `${String(d).padStart(2, '0')} ${months[m - 1]}`;
     }
 
-    // --- KALKULASI PEMBAGIAN RATA 12 HARI KERJA KE 4 DIVISI (3 HK/DIVISI, SABLON MAKS H-1) ---
+    // --- KALKULASI PEMBAGIAN RATA 12 HARI KERJA KE 4 DIVISI ---
     function getDivisionMilestones(deadlineStr, isSablon, createdAtStr = null) {
       if (!deadlineStr) return { potong: "-", jahit: "-", sablon: "-", kirim: "-", totalWorkingDays: 0 };
 
@@ -1262,8 +1266,6 @@
       const totalHK = Math.max(1, countWorkingDaysBetween(startStr, deadlineStr));
 
       if (isSablon) {
-        // Standar PO 14 hari kalender = 12 hari kerja -> dibagi rata 3 HK per divisi:
-        // Potong: selesai 9 HK sebelum kirim | Jahit: 6 HK sebelum kirim | Sablon: 3 HK sebelum kirim (maks H-1) | Packing: H-0
         if (totalHK >= 12) {
           return {
             potong: addWorkingDays(deadlineStr, -9),
@@ -1273,9 +1275,8 @@
             totalWorkingDays: totalHK
           };
         } else {
-          // Order kilat (< 12 HK): bagi proporsional 4 divisi, namun Sablon tetap dikunci maksimal H-1 kerja
           const q = Math.max(1, Math.floor(totalHK / 4));
-          const tSablon = addWorkingDays(deadlineStr, -q); // minimal -1 HK (H-1)
+          const tSablon = addWorkingDays(deadlineStr, -q);
           const tJahit = addWorkingDays(tSablon, -q);
           const tPotong = addWorkingDays(tJahit, -q);
           return {
@@ -1287,7 +1288,6 @@
           };
         }
       } else {
-        // Tanpa Sablon (3 divisi aktif: Potong, Jahit, Packing)
         if (totalHK >= 12) {
           return {
             potong: addWorkingDays(deadlineStr, -8),
@@ -1337,7 +1337,6 @@
       const shipDiffHK = workingDaysDiffFromTodayWIB(order.deadline_date);
       const stageDiffHK = workingDaysDiffFromTodayWIB(currentStageTarget);
 
-      // 1. Terlambat Kirim (H-0 terlewati)
       if (shipDiffHK < 0) {
         return {
           milestones,
@@ -1354,7 +1353,6 @@
         };
       }
 
-      // 2. Hari Kirim (H-0)
       if (shipDiffHK === 0) {
         return {
           milestones,
@@ -1371,7 +1369,6 @@
         };
       }
 
-      // 3. Peringatan Keras Jika Sablon Belum Selesai di H-1
       if (isSablon && shipDiffHK === 1 && stage !== "Proses Packing") {
         return {
           milestones,
@@ -1388,7 +1385,6 @@
         };
       }
 
-      // 4. Terlambat dari Jatah 3 Hari Kerja Divisi Saat Ini (Mencegah lupa di minggu pertama!)
       if (stageDiffHK < 0) {
         return {
           milestones,
@@ -1405,7 +1401,6 @@
         };
       }
 
-      // 5. Hari Terakhir Jatah Divisi Saat Ini
       if (stageDiffHK === 0) {
         return {
           milestones,
@@ -1422,7 +1417,6 @@
         };
       }
 
-      // 6. H-1 Kerja Sebelum Deadline Divisi
       if (stageDiffHK === 1) {
         return {
           milestones,
@@ -1439,7 +1433,6 @@
         };
       }
 
-      // 7. Aman dalam jatah 3 HK divisi
       return {
         milestones,
         currentStageTarget,
@@ -1471,7 +1464,6 @@
       updateWibClock();
       setInterval(updateWibClock, 30000);
 
-      // Default deadline 14 hari kalender (12 hari kerja) dari hari ini
       const defaultDeadline = addCalendarDays(getTodayWIB(), 14);
       document.getElementById("deadline_date").value = defaultDeadline;
       updateDeadlineMilestonePreview();
@@ -1611,44 +1603,70 @@
       document.getElementById("imageZoomModal").classList.add("hidden");
     }
 
-    // --- DATABASE & STORAGE MODE MANAGEMENT ---
+    // --- SUPABASE & REALTIME DATABASE MANAGEMENT ---
     async function initDatabase() {
-      updateConnectionBadge();
+      const url = localStorage.getItem("rr_supabase_url") || "";
+      const key = localStorage.getItem("rr_supabase_key") || "";
 
-      if (storageMode === "supabase") {
-        const url = localStorage.getItem("rr_supabase_url") || "";
-        const key = localStorage.getItem("rr_supabase_key") || "";
-        if (!url || !key) {
-          storageMode = "local";
-          localStorage.setItem(STORAGE_MODE_KEY, "local");
-          updateConnectionBadge();
-          await fetchOrders();
-          return;
-        }
-        try {
-          supabaseClient = supabase.createClient(url, key);
-          await fetchOrders();
-        } catch (err) {
-          console.warn("Supabase gagal terhubung, beralih ke Mode Lokal:", err);
-          storageMode = "local";
-          localStorage.setItem(STORAGE_MODE_KEY, "local");
-          updateConnectionBadge();
-          showToast("Supabase tidak terjangkau. Dialihkan ke Mode Lokal.", "info");
-          await fetchOrders();
-        }
-      } else {
-        await fetchOrders();
+      if (!url || !key) {
+        updateConnectionBadge("disconnected");
+        showToast("Masukkan URL & Key Supabase di menu Pengaturan untuk mulai.", "info");
+        openConfigModal();
+        return;
       }
-      generateAutoQueueNumber();
+
+      try {
+        supabaseClient = supabase.createClient(url, key);
+        updateConnectionBadge("connected");
+        setupSupabaseRealtime();
+        await fetchOrders();
+        generateAutoQueueNumber();
+      } catch (err) {
+        console.error("Supabase gagal terhubung:", err);
+        updateConnectionBadge("error");
+        showToast("Gagal terhubung ke Supabase. Cek URL/Key di Pengaturan.", "error");
+      }
     }
 
-    function updateConnectionBadge() {
+    function setupSupabaseRealtime() {
+      if (!supabaseClient) return;
+      if (realtimeChannel) {
+        supabaseClient.removeChannel(realtimeChannel);
+        realtimeChannel = null;
+      }
+
+      realtimeChannel = supabaseClient
+        .channel('orders-channel')
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'production_orders' },
+          () => {
+            clearTimeout(realtimeDebounceTimer);
+            realtimeDebounceTimer = setTimeout(() => {
+              fetchOrders();
+            }, 250);
+          }
+        )
+        .subscribe((status) => {
+          if (status === 'SUBSCRIBED') {
+            updateConnectionBadge("live");
+          } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+            updateConnectionBadge("connected");
+          }
+        });
+    }
+
+    function updateConnectionBadge(state = "connected") {
       const badge = document.getElementById("connectionStatusBadge");
+      if (!badge) return;
       badge.classList.remove("hidden");
-      if (storageMode === "supabase") {
+
+      if (state === "live") {
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Cloud Live`;
+      } else if (state === "connected") {
         badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Cloud Supabase`;
       } else {
-        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span> Mode Lokal`;
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-red-400"></span> Belum Terhubung`;
       }
     }
 
@@ -1656,40 +1674,11 @@
       document.getElementById("supabaseUrlInput").value = localStorage.getItem("rr_supabase_url") || "";
       document.getElementById("supabaseKeyInput").value = localStorage.getItem("rr_supabase_key") || "";
       loadRatesIntoConfigForm();
-      updateModeButtonsUI();
       document.getElementById("configModal").classList.remove("hidden");
     }
 
     function closeConfigModal() {
       document.getElementById("configModal").classList.add("hidden");
-    }
-
-    function setStorageMode(mode) {
-      storageMode = mode;
-      localStorage.setItem(STORAGE_MODE_KEY, mode);
-      updateModeButtonsUI();
-      if (mode === "local") {
-        supabaseClient = null;
-        updateConnectionBadge();
-        fetchOrders();
-        showToast("Berhasil beralih ke Mode Lokal (Browser).", "success");
-      }
-    }
-
-    function updateModeButtonsUI() {
-      const btnLocal = document.getElementById("btnModeLocal");
-      const btnSupa = document.getElementById("btnModeSupabase");
-      const supaFields = document.getElementById("supabaseConfigFields");
-
-      if (storageMode === "local") {
-        btnLocal.className = "py-2.5 px-3 rounded-xl text-xs font-bold border-2 border-brand-600 bg-brand-50 text-brand-700 flex items-center justify-center gap-1.5";
-        btnSupa.className = "py-2.5 px-3 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600 flex items-center justify-center gap-1.5";
-        supaFields.classList.add("opacity-60");
-      } else {
-        btnSupa.className = "py-2.5 px-3 rounded-xl text-xs font-bold border-2 border-brand-600 bg-brand-50 text-brand-700 flex items-center justify-center gap-1.5";
-        btnLocal.className = "py-2.5 px-3 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600 flex items-center justify-center gap-1.5";
-        supaFields.classList.remove("opacity-60");
-      }
     }
 
     function saveConfig() {
@@ -1699,8 +1688,6 @@
 
       localStorage.setItem("rr_supabase_url", url);
       localStorage.setItem("rr_supabase_key", key);
-      storageMode = "supabase";
-      localStorage.setItem(STORAGE_MODE_KEY, "supabase");
       closeConfigModal();
       showToast("Menghubungkan ke Supabase...", "info");
       initDatabase();
@@ -1711,23 +1698,6 @@
       navigator.clipboard.writeText(code).then(() => {
         showToast("Skrip SQL berhasil disalin!", "success");
       });
-    }
-
-    function getLocalOrders() {
-      try {
-        return JSON.parse(localStorage.getItem(LOCAL_ORDERS_KEY)) || [];
-      } catch (e) {
-        return [];
-      }
-    }
-
-    function saveLocalOrders(orders) {
-      try {
-        localStorage.setItem(LOCAL_ORDERS_KEY, JSON.stringify(orders));
-      } catch (e) {
-        showToast("Memori browser penuh! Unduh Backup JSON atau beralih ke Cloud Supabase.", "error");
-        throw e;
-      }
     }
 
     function exportBackupJSON() {
@@ -1744,20 +1714,18 @@
     function importBackupJSON(e) {
       const file = e.target.files[0];
       if (!file) return;
+      if (!supabaseClient) return showToast("Hubungkan Supabase terlebih dahulu!", "error");
+
       const reader = new FileReader();
       reader.onload = async function(evt) {
         try {
           const imported = JSON.parse(evt.target.result);
           if (!Array.isArray(imported)) throw new Error("Format file tidak valid.");
-          if (storageMode === "local") {
-            saveLocalOrders(imported);
-          } else if (supabaseClient) {
-            const { error } = await supabaseClient.from('production_orders').upsert(imported);
-            if (error) throw error;
-          }
+          const { error } = await supabaseClient.from('production_orders').upsert(imported);
+          if (error) throw error;
           await fetchOrders();
           closeConfigModal();
-          showToast(`Berhasil memulihkan ${imported.length} pesanan!`, "success");
+          showToast(`Berhasil memulihkan ${imported.length} pesanan ke Supabase!`, "success");
         } catch (err) {
           showToast("Gagal memulihkan backup: " + err.message, "error");
         }
@@ -1827,12 +1795,12 @@
       renderDashboard();
     }
 
-    // --- NOMOR ANTREAN MONOTONIK (ANTI-KEMBAR SAAT ADA ORDER DIHAPUS) ---
+    // --- NOMOR ANTREAN MONOTONIK ---
     async function generateAutoQueueNumber() {
       const autoInput = document.getElementById("autoQueueInput");
       let maxNum = parseInt(localStorage.getItem(QUEUE_COUNTER_KEY), 10) || 0;
 
-      if (storageMode === "supabase" && supabaseClient) {
+      if (supabaseClient) {
         try {
           const { data, error } = await supabaseClient
             .from('production_orders')
@@ -1846,12 +1814,6 @@
         } catch (e) {
           console.warn("Fallback nomor antrean:", e);
         }
-      } else {
-        const localData = getLocalOrders();
-        localData.forEach(item => {
-          const n = parseInt(item.queue_number, 10);
-          if (!isNaN(n) && n > maxNum) maxNum = n;
-        });
       }
 
       const nextNum = maxNum + 1;
@@ -1933,7 +1895,7 @@
       calculateLaborFees();
     }
 
-    // --- HANDLE IMAGE UPLOAD DENGAN KOMPRESI HD (1200PX) ---
+    // --- HANDLE IMAGE UPLOAD DENGAN KOMPRESI HD (1200PX) & STORAGE CLEANUP ---
     async function handleImageUpload(e) {
       const files = Array.from(e.target.files).slice(0, 2);
       compressedBase64Images = [];
@@ -1960,7 +1922,7 @@
         const wrap = document.createElement("div");
         wrap.className = "relative group";
         wrap.innerHTML = `
-          <img src="${item.dataUrl}" onclick="openImageZoom(compressedBase64Images, ${idx}, 'Pratinjau Upload')" class="w-20 h-20 object-cover rounded-xl border border-slate-200 shadow-sm cursor-zoom-in">
+          <img src="${item.dataUrl}" data-zoom-upload-index="${idx}" class="w-20 h-20 object-cover rounded-xl border border-slate-200 shadow-sm cursor-zoom-in">
           <span class="absolute bottom-1 right-1 bg-slate-900/80 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">${item.sizeKB} KB</span>
         `;
         previewContainer.appendChild(wrap);
@@ -1969,10 +1931,7 @@
 
     async function uploadFilesSafely(blobsToUpload, base64Fallback) {
       if (!blobsToUpload || blobsToUpload.length === 0) return [];
-
-      if (storageMode === "local" || !supabaseClient) {
-        return base64Fallback;
-      }
+      if (!supabaseClient) return base64Fallback;
 
       const uploadedUrls = [];
       for (let i = 0; i < blobsToUpload.length; i++) {
@@ -1982,13 +1941,13 @@
           const filePath = `designs/${fileName}`;
 
           const { error } = await supabaseClient.storage
-            .from('produk-rairaka')
+            .from(STORAGE_BUCKET)
             .upload(filePath, blob, { contentType: 'image/jpeg' });
 
           if (error) throw error;
 
           const { data: publicURLData } = supabaseClient.storage
-            .from('produk-rairaka')
+            .from(STORAGE_BUCKET)
             .getPublicUrl(filePath);
 
           if (publicURLData && publicURLData.publicUrl) {
@@ -2002,9 +1961,45 @@
       return uploadedUrls;
     }
 
+    function extractStoragePathsFromUrls(imageUrls) {
+      if (!Array.isArray(imageUrls)) return [];
+      const marker = `/storage/v1/object/public/${STORAGE_BUCKET}/`;
+      const paths = [];
+      imageUrls.forEach(url => {
+        if (typeof url !== 'string') return;
+        const idx = url.indexOf(marker);
+        if (idx !== -1) {
+          const rawPath = url.substring(idx + marker.length).split('?')[0];
+          if (rawPath) paths.push(decodeURIComponent(rawPath));
+        }
+      });
+      return paths;
+    }
+
+    async function deleteStorageFiles(imageUrls) {
+      if (!supabaseClient || !Array.isArray(imageUrls) || imageUrls.length === 0) return;
+      const paths = extractStoragePathsFromUrls(imageUrls);
+      if (paths.length === 0) return;
+
+      try {
+        const { error } = await supabaseClient.storage
+          .from(STORAGE_BUCKET)
+          .remove(paths);
+        if (error) {
+          console.warn("Gagal menghapus file lama di Supabase Storage:", error.message);
+        }
+      } catch (err) {
+        console.warn("Error saat membersihkan file storage:", err);
+      }
+    }
+
     // --- SIMPAN PESANAN BARU ---
     async function handleFormSubmit(e) {
       e.preventDefault();
+
+      if (!supabaseClient) {
+        return showToast("Supabase belum terhubung! Cek Pengaturan.", "error");
+      }
 
       const calc = calculateLaborFees();
       if (calc.totalUnit <= 0) {
@@ -2054,16 +2049,8 @@
           status_produksi: 'Antrean Potong'
         };
 
-        if (storageMode === "supabase" && supabaseClient) {
-          const { error } = await supabaseClient.from('production_orders').insert([payload]);
-          if (error) throw error;
-        } else {
-          payload.id = "loc_" + Date.now() + "_" + Math.random().toString(36).substring(2, 6);
-          payload.created_at = new Date().toISOString();
-          const existing = getLocalOrders();
-          existing.push(payload);
-          saveLocalOrders(existing);
-        }
+        const { error } = await supabaseClient.from('production_orders').insert([payload]);
+        if (error) throw error;
 
         commitQueueNumberUsed(queueNum);
         showToast(`Pesanan #${queueNum} (${payload.customer_name}) masuk antrean!`, "success");
@@ -2090,24 +2077,20 @@
 
     // --- AMBIL & RENDER DATA ---
     async function fetchOrders() {
-      if (storageMode === "supabase" && supabaseClient) {
-        try {
-          const { data, error } = await supabaseClient
-            .from('production_orders')
-            .select('*')
-            .order('deadline_date', { ascending: true });
+      if (!supabaseClient) return;
 
-          if (error) throw error;
-          currentOrders = data || [];
-        } catch (err) {
-          console.error("Gagal mengambil data dari Supabase:", err);
-          showToast("Gagal memuat dari Supabase. Cek pengaturan database.", "error");
-          return;
-        }
-      } else {
-        const localData = getLocalOrders();
-        localData.sort((a, b) => (a.deadline_date || "").localeCompare(b.deadline_date || ""));
-        currentOrders = localData;
+      try {
+        const { data, error } = await supabaseClient
+          .from('production_orders')
+          .select('*')
+          .order('deadline_date', { ascending: true });
+
+        if (error) throw error;
+        currentOrders = data || [];
+      } catch (err) {
+        console.error("Gagal mengambil data dari Supabase:", err);
+        showToast("Gagal memuat dari Supabase. Cek pengaturan database.", "error");
+        return;
       }
 
       renderDashboard();
@@ -2135,7 +2118,7 @@
       return null;
     }
 
-    function buildCompactSizeBadges(order, highlightNonZero = true) {
+    function buildCompactSizeBadges(order) {
       const sizes = [
         { label: 'S', val: order.size_s || 0 },
         { label: 'M', val: order.size_m || 0 },
@@ -2184,7 +2167,6 @@
     function renderDashboard() {
       const allActive = currentOrders.filter(o => o.status_produksi !== 'Selesai');
       
-      // Update Metrics
       document.getElementById("metric-active-orders").innerText = allActive.length;
       let totalUnits = 0;
       let criticalCount = 0;
@@ -2208,17 +2190,14 @@
       document.getElementById("metric-urgent-orders").innerText = criticalCount;
       document.getElementById("metric-sablon-orders").innerText = sablonCount;
 
-      // Update Division Pills
       document.getElementById("pill-count-ALL").innerText = allActive.length;
       document.getElementById("pill-count-potong").innerText = stageCounts['Antrean Potong'];
       document.getElementById("pill-count-jahit").innerText = stageCounts['Proses Jahit'];
       document.getElementById("pill-count-sablon").innerText = stageCounts['Proses Sablon'];
       document.getElementById("pill-count-packing").innerText = stageCounts['Proses Packing'];
 
-      // Render Cutting Summary Widget
       renderCuttingSummaryWidget(allActive);
 
-      // Filter & Search
       const query = (document.getElementById("searchInput").value || "").toLowerCase().trim();
       const marketFilter = document.getElementById("filterMarketplace").value;
       const sablonFilter = document.getElementById("filterSablon").value;
@@ -2240,7 +2219,6 @@
         return matchStage && matchQuery && matchMarket && matchSablon && matchUrgency;
       });
 
-      // Urutkan berdasarkan urgensi tahap divisi saat ini paling mendesak di atas
       filteredActive.sort((a, b) => {
         const sa = getStageDeadlineStatus(a).priorityScore;
         const sb = getStageDeadlineStatus(b).priorityScore;
@@ -2317,7 +2295,7 @@
       const nextStage = getNextStage(order);
       const prevStage = getPrevStage(order);
       const isTanpaSablon = order.screen_printing_status === "Tanpa Sablon";
-      const hasImg = order.design_images && order.design_images.length > 0;
+      const hasImg = Array.isArray(order.design_images) && order.design_images.length > 0;
 
       row.className = `bg-white rounded-xl shadow-xs border ${dl.cardBorder} overflow-hidden hover:shadow-md transition flex items-stretch`;
 
@@ -2327,24 +2305,21 @@
       }
 
       const imgHtml = hasImg
-        ? `<div onclick='openImageZoom(${JSON.stringify(order.design_images)}, 0, ${JSON.stringify("#" + order.queue_number + " - " + order.customer_name)})' class="relative w-14 h-14 md:w-16 md:h-16 rounded-xl overflow-hidden border border-slate-200 shrink-0 cursor-zoom-in group">
+        ? `<div data-zoom-order-id="${escapeHtml(order.id)}" data-zoom-index="0" role="button" tabindex="0" class="relative w-14 h-14 md:w-16 md:h-16 rounded-xl overflow-hidden border border-slate-200 shrink-0 cursor-zoom-in group">
              <img src="${escapeHtml(order.design_images[0])}" class="w-full h-full object-cover group-hover:scale-105 transition">
              <span class="absolute bottom-0.5 right-0.5 bg-slate-900/75 text-white p-0.5 rounded"><i data-lucide="zoom-in" class="w-2.5 h-2.5"></i></span>
            </div>`
         : `<div class="w-14 h-14 md:w-16 md:h-16 rounded-xl bg-slate-100 flex items-center justify-center text-slate-400 shrink-0 border border-slate-200/60"><i data-lucide="shirt" class="w-6 h-6"></i></div>`;
 
       row.innerHTML = `
-        <!-- LEFT URGENCY COLOR BAR -->
         <div class="w-1.5 md:w-2 ${dl.stripeColor} shrink-0"></div>
 
         <div class="flex-1 p-3 md:p-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3 min-w-0">
           
-          <!-- LEFT & CENTER INFO -->
           <div class="flex items-start gap-3 min-w-0 flex-1">
             ${imgHtml}
 
             <div class="min-w-0 flex-1 space-y-1.5">
-              <!-- TOP BADGES -->
               <div class="flex flex-wrap items-center gap-1.5">
                 <span class="bg-slate-900 text-white font-black text-xs px-2 py-0.5 rounded">#${escapeHtml(order.queue_number)}</span>
                 ${getStageBadgeHtml(order.status_produksi)}
@@ -2356,7 +2331,6 @@
                 <span class="text-[10px] font-semibold text-slate-400">• ${escapeHtml(order.order_source)}</span>
               </div>
 
-              <!-- CUSTOMER & FABRIC -->
               <div>
                 <h4 class="font-bold text-sm text-slate-900 leading-snug truncate" title="${escapeHtml(order.customer_name)}">
                   ${escapeHtml(order.customer_name)} <span class="text-xs font-medium text-slate-500">(${escapeHtml(order.school_level)})</span>
@@ -2366,7 +2340,6 @@
                 </p>
               </div>
 
-              <!-- SIZE PILLS & TARGET DATES -->
               <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
                 <span class="text-[11px] font-extrabold text-brand-700 bg-brand-50 px-2 py-0.5 rounded border border-brand-100">${order.total_unit} unit (${order.total_pcs_internal} pcs)</span>
                 ${buildCompactSizeBadges(order)}
@@ -2376,7 +2349,6 @@
             </div>
           </div>
 
-          <!-- RIGHT DEADLINE & ACTION CONTROLS -->
           <div class="flex flex-row lg:flex-col items-center lg:items-end justify-between gap-2 pt-2 lg:pt-0 border-t lg:border-t-0 border-slate-100 shrink-0">
             <div class="text-left lg:text-right text-[11px] space-y-0.5">
               <div class="text-slate-500">
@@ -2388,26 +2360,26 @@
             </div>
 
             <div class="flex items-center gap-1.5">
-              <button onclick="openLkpModal('${order.id}')" class="px-2.5 py-1.5 text-brand-700 hover:bg-brand-100 font-bold text-xs bg-brand-50 border border-brand-200 rounded-lg flex items-center gap-1 transition" title="Cetak LKP Pekerja">
+              <button onclick="openLkpModal('${escapeHtml(order.id)}')" class="px-2.5 py-1.5 text-brand-700 hover:bg-brand-100 font-bold text-xs bg-brand-50 border border-brand-200 rounded-lg flex items-center gap-1 transition" title="Cetak LKP Pekerja">
                 <i data-lucide="printer" class="w-3.5 h-3.5"></i> <span>LKP</span>
               </button>
 
-              <button onclick="openEditModal('${order.id}')" class="p-1.5 text-slate-500 hover:text-amber-600 hover:bg-amber-50 border border-slate-200 rounded-lg transition" title="Edit Pesanan">
+              <button onclick="openEditModal('${escapeHtml(order.id)}')" class="p-1.5 text-slate-500 hover:text-amber-600 hover:bg-amber-50 border border-slate-200 rounded-lg transition" title="Edit Pesanan">
                 <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
               </button>
 
-              <button onclick="requireAdmin(() => confirmDeleteOrder('${order.id}'), 'Masukkan PIN Admin untuk menghapus pesanan ini.')" class="p-1.5 text-slate-500 hover:text-red-600 hover:bg-red-50 border border-slate-200 rounded-lg transition" title="Hapus Pesanan (Admin)">
+              <button onclick="requireAdmin(() => confirmDeleteOrder('${escapeHtml(order.id)}'), 'Masukkan PIN Admin untuk menghapus pesanan ini.')" class="p-1.5 text-slate-500 hover:text-red-600 hover:bg-red-50 border border-slate-200 rounded-lg transition" title="Hapus Pesanan (Admin)">
                 <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
               </button>
 
               ${prevStage ? `
-                <button onclick="updateOrderStatus('${order.id}', '${prevStage}')" class="p-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition border border-slate-200" title="Mundurkan ke: ${prevStage}">
+                <button onclick="updateOrderStatus('${escapeHtml(order.id)}', '${prevStage}')" class="p-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition border border-slate-200" title="Mundurkan ke: ${prevStage}">
                   <i data-lucide="chevron-left" class="w-4 h-4"></i>
                 </button>
               ` : ''}
 
               ${nextStage ? `
-                <button onclick="updateOrderStatus('${order.id}', '${nextStage}')" class="bg-slate-900 hover:bg-brand-600 text-white font-bold py-1.5 px-3 rounded-lg text-xs transition flex items-center gap-1 shadow-xs">
+                <button onclick="updateOrderStatus('${escapeHtml(order.id)}', '${nextStage}')" class="bg-slate-900 hover:bg-brand-600 text-white font-bold py-1.5 px-3 rounded-lg text-xs transition flex items-center gap-1 shadow-xs">
                   <span>Lanjut: ${nextBtnLabel}</span>
                   <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
                 </button>
@@ -2428,12 +2400,12 @@
       const nextStage = getNextStage(order);
       const prevStage = getPrevStage(order);
       const isTanpaSablon = order.screen_printing_status === "Tanpa Sablon";
-      const hasImg = order.design_images && order.design_images.length > 0;
+      const hasImg = Array.isArray(order.design_images) && order.design_images.length > 0;
 
       card.className = `bg-white p-3.5 rounded-xl shadow-xs border ${dl.cardBorder} hover:shadow-md transition space-y-2.5`;
 
       const imgHtml = hasImg
-        ? `<div onclick='openImageZoom(${JSON.stringify(order.design_images)}, 0, ${JSON.stringify("#" + order.queue_number + " - " + order.customer_name)})' class="relative w-12 h-12 rounded-lg overflow-hidden border border-slate-200 shrink-0 cursor-zoom-in">
+        ? `<div data-zoom-order-id="${escapeHtml(order.id)}" data-zoom-index="0" role="button" tabindex="0" class="relative w-12 h-12 rounded-lg overflow-hidden border border-slate-200 shrink-0 cursor-zoom-in">
              <img src="${escapeHtml(order.design_images[0])}" class="w-full h-full object-cover">
            </div>`
         : `<div class="w-12 h-12 rounded-lg bg-slate-100 flex items-center justify-center text-slate-400 shrink-0"><i data-lucide="shirt" class="w-5 h-5"></i></div>`;
@@ -2486,15 +2458,15 @@
         </div>
 
         <div class="flex items-center justify-between text-[11px] border-t border-slate-100 pt-2">
-          <button onclick="openLkpModal('${order.id}')" class="text-brand-600 hover:text-brand-800 font-bold flex items-center gap-1 text-[11px] bg-brand-50 px-2 py-1 rounded-md" title="Cetak LKP Pekerja">
+          <button onclick="openLkpModal('${escapeHtml(order.id)}')" class="text-brand-600 hover:text-brand-800 font-bold flex items-center gap-1 text-[11px] bg-brand-50 px-2 py-1 rounded-md" title="Cetak LKP Pekerja">
             <i data-lucide="file-text" class="w-3.5 h-3.5"></i> Cetak LKP
           </button>
           
           <div class="flex items-center gap-1">
-            <button onclick="openEditModal('${order.id}')" class="p-1.5 text-slate-400 hover:text-amber-600 hover:bg-amber-50 transition rounded-lg" title="Edit Pesanan">
+            <button onclick="openEditModal('${escapeHtml(order.id)}')" class="p-1.5 text-slate-400 hover:text-amber-600 hover:bg-amber-50 transition rounded-lg" title="Edit Pesanan">
               <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
             </button>
-            <button onclick="requireAdmin(() => confirmDeleteOrder('${order.id}'), 'Masukkan PIN Admin untuk menghapus pesanan ini.')" class="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 transition rounded-lg" title="Hapus Pesanan">
+            <button onclick="requireAdmin(() => confirmDeleteOrder('${escapeHtml(order.id)}'), 'Masukkan PIN Admin untuk menghapus pesanan ini.')" class="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 transition rounded-lg" title="Hapus Pesanan">
               <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
             </button>
           </div>
@@ -2502,7 +2474,7 @@
 
         <div class="flex gap-1.5 pt-0.5">
           ${prevStage ? `
-            <button onclick="updateOrderStatus('${order.id}', '${prevStage}')" class="p-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-bold text-xs transition flex items-center justify-center shrink-0" title="Mundurkan ke: ${prevStage}">
+            <button onclick="updateOrderStatus('${escapeHtml(order.id)}', '${prevStage}')" class="p-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-bold text-xs transition flex items-center justify-center shrink-0" title="Mundurkan ke: ${prevStage}">
               <i data-lucide="chevron-left" class="w-4 h-4"></i>
             </button>
           ` : ''}
@@ -2512,7 +2484,7 @@
             </a>
           ` : ''}
           ${nextStage ? `
-            <button onclick="updateOrderStatus('${order.id}', '${nextStage}')" class="w-full bg-slate-900 hover:bg-brand-600 text-white font-bold py-2 px-3 rounded-lg text-xs transition flex items-center justify-center gap-1">
+            <button onclick="updateOrderStatus('${escapeHtml(order.id)}', '${nextStage}')" class="w-full bg-slate-900 hover:bg-brand-600 text-white font-bold py-2 px-3 rounded-lg text-xs transition flex items-center justify-center gap-1">
               <span>Lanjut: ${nextBtnLabel}</span>
               <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
             </button>
@@ -2524,23 +2496,15 @@
     }
 
     async function updateOrderStatus(orderId, newStatus) {
-      if (storageMode === "supabase" && supabaseClient) {
-        try {
-          const { error } = await supabaseClient
-            .from('production_orders')
-            .update({ status_produksi: newStatus })
-            .eq('id', orderId);
-          if (error) throw error;
-        } catch (err) {
-          return showToast("Gagal memperbarui status: " + err.message, "error");
-        }
-      } else {
-        const orders = getLocalOrders();
-        const idx = orders.findIndex(o => o.id === orderId);
-        if (idx !== -1) {
-          orders[idx].status_produksi = newStatus;
-          saveLocalOrders(orders);
-        }
+      if (!supabaseClient) return;
+      try {
+        const { error } = await supabaseClient
+          .from('production_orders')
+          .update({ status_produksi: newStatus })
+          .eq('id', orderId);
+        if (error) throw error;
+      } catch (err) {
+        return showToast("Gagal memperbarui status: " + err.message, "error");
       }
 
       showToast(`Status pindah ke: ${newStatus}`, "success");
@@ -2629,13 +2593,13 @@
             <p class="text-xs text-slate-500 truncate">${escapeHtml(o.fabric_color || o.product_type)} • ${o.total_unit} unit</p>
           </div>
           <div class="flex items-center gap-1 shrink-0">
-            <button onclick="openLkpModal('${o.id}')" class="p-2 bg-slate-100 hover:bg-slate-200 rounded-lg text-slate-700 font-bold text-xs flex items-center gap-1">
+            <button onclick="openLkpModal('${escapeHtml(o.id)}')" class="p-2 bg-slate-100 hover:bg-slate-200 rounded-lg text-slate-700 font-bold text-xs flex items-center gap-1">
               <i data-lucide="printer" class="w-4 h-4"></i> LKP
             </button>
-            <button onclick="openEditModal('${o.id}')" class="p-2 text-slate-400 hover:text-amber-600 transition rounded-lg" title="Edit Pesanan">
+            <button onclick="openEditModal('${escapeHtml(o.id)}')" class="p-2 text-slate-400 hover:text-amber-600 transition rounded-lg" title="Edit Pesanan">
               <i data-lucide="edit-3" class="w-4 h-4"></i>
             </button>
-            <button onclick="requireAdmin(() => confirmDeleteOrder('${o.id}'), 'Masukkan PIN Admin untuk menghapus riwayat pesanan.')" class="p-2 text-slate-400 hover:text-red-600 transition rounded-lg" title="Hapus Pesanan">
+            <button onclick="requireAdmin(() => confirmDeleteOrder('${escapeHtml(o.id)}'), 'Masukkan PIN Admin untuk menghapus riwayat pesanan.')" class="p-2 text-slate-400 hover:text-red-600 transition rounded-lg" title="Hapus Pesanan">
               <i data-lucide="trash-2" class="w-4 h-4"></i>
             </button>
           </div>
@@ -2648,7 +2612,7 @@
 
     // --- EDIT PESANAN ---
     function openEditModal(orderId) {
-      const order = currentOrders.find(o => o.id === orderId);
+      const order = currentOrders.find(o => String(o.id) === String(orderId));
       if (!order) return;
 
       document.getElementById("edit_order_id").value = order.id;
@@ -2676,8 +2640,9 @@
       document.getElementById("edit_size_4xl").value = order.size_4xl || 0;
       document.getElementById("edit_notes").value = order.notes || "";
 
-      // Load existing images
-      editCurrentImages = Array.isArray(order.design_images) ? [...order.design_images] : [];
+      // Load existing images & simpan snapshot foto awal untuk cleanup bila diubah
+      editOriginalImages = Array.isArray(order.design_images) ? [...order.design_images] : [];
+      editCurrentImages = [...editOriginalImages];
       editNewBlobs = [];
       editImagesModified = false;
       document.getElementById("edit_design_files").value = "";
@@ -2791,8 +2756,16 @@
     async function handleEditFormSubmit(e) {
       e.preventDefault();
 
-      const orderId = document.getElementById("edit_order_id").value;
+      if (!supabaseClient) {
+        return showToast("Supabase belum terhubung!", "error");
+      }
+
       const calc = calculateEditLaborFees();
+      if (calc.totalUnit <= 0) {
+        return showToast("Masukkan minimal 1 quantity ukuran (S - 4XL)!", "error");
+      }
+
+      const orderId = document.getElementById("edit_order_id").value;
       const sablonStatus = document.getElementById("edit_screen_printing_status").value;
       const newQueue = document.getElementById("edit_queue_number").value.trim();
 
@@ -2839,19 +2812,15 @@
           notes: document.getElementById("edit_notes").value.trim()
         };
 
-        if (storageMode === "supabase" && supabaseClient) {
-          const { error } = await supabaseClient
-            .from('production_orders')
-            .update(payload)
-            .eq('id', orderId);
-          if (error) throw error;
-        } else {
-          const orders = getLocalOrders();
-          const idx = orders.findIndex(o => o.id === orderId);
-          if (idx !== -1) {
-            orders[idx] = { ...orders[idx], ...payload };
-            saveLocalOrders(orders);
-          }
+        const { error } = await supabaseClient
+          .from('production_orders')
+          .update(payload)
+          .eq('id', orderId);
+        if (error) throw error;
+
+        // Hapus file foto lama dari Supabase Storage jika foto diganti atau dihapus
+        if (editImagesModified && editOriginalImages.length > 0) {
+          await deleteStorageFiles(editOriginalImages);
         }
 
         commitQueueNumberUsed(newQueue);
@@ -2869,13 +2838,13 @@
       }
     }
 
-    // --- HAPUS PESANAN ---
+    // --- HAPUS PESANAN & FILE STORAGE ---
     function confirmDeleteOrder(orderId) {
-      const order = currentOrders.find(o => o.id === orderId);
+      const order = currentOrders.find(o => String(o.id) === String(orderId));
       if (!order) return;
 
       deleteTargetId = orderId;
-      document.getElementById("deleteTargetText").innerHTML = `Anda yakin ingin menghapus pesanan <strong>#${escapeHtml(order.queue_number)} (${escapeHtml(order.customer_name)})</strong>?`;
+      document.getElementById("deleteTargetText").innerHTML = `Anda yakin ingin menghapus pesanan <strong>#${escapeHtml(order.queue_number)} (${escapeHtml(order.customer_name)})</strong> beserta foto desainnya?`;
       document.getElementById("deleteConfirmModal").classList.remove("hidden");
     }
 
@@ -2885,25 +2854,26 @@
     }
 
     async function executeDeleteOrder() {
-      if (!deleteTargetId) return;
+      if (!deleteTargetId || !supabaseClient) return;
 
+      const targetOrder = currentOrders.find(o => String(o.id) === String(deleteTargetId));
       const btnConfirm = document.getElementById("btnConfirmDelete");
       btnConfirm.disabled = true;
       btnConfirm.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Menghapus...`;
 
       try {
-        if (storageMode === "supabase" && supabaseClient) {
-          const { error } = await supabaseClient
-            .from('production_orders')
-            .delete()
-            .eq('id', deleteTargetId);
-          if (error) throw error;
-        } else {
-          const filtered = getLocalOrders().filter(o => o.id !== deleteTargetId);
-          saveLocalOrders(filtered);
+        const { error } = await supabaseClient
+          .from('production_orders')
+          .delete()
+          .eq('id', deleteTargetId);
+        if (error) throw error;
+
+        // Bersihkan file gambar lama di bucket produk-rairaka
+        if (targetOrder && Array.isArray(targetOrder.design_images) && targetOrder.design_images.length > 0) {
+          await deleteStorageFiles(targetOrder.design_images);
         }
 
-        showToast("Pesanan berhasil dihapus!", "success");
+        showToast("Pesanan & foto desain berhasil dihapus!", "success");
         closeDeleteModal();
         fetchOrders();
 
@@ -2917,7 +2887,7 @@
       }
     }
 
-    // --- LKP PEKERJA (GAMBAR BESAR HD + TABEL ANTI-SALAH BACA + TARGET 4 DIVISI) ---
+    // --- LKP PEKERJA ---
     function formatLkpSizeCell(val) {
       const num = parseInt(val, 10) || 0;
       if (num === 0) {
@@ -2927,7 +2897,7 @@
     }
 
     function openLkpModal(orderId) {
-      const order = currentOrders.find(o => o.id === orderId);
+      const order = currentOrders.find(o => String(o.id) === String(orderId));
       if (!order) return;
       currentLkpOrder = order;
 
@@ -2936,11 +2906,11 @@
 
       const printArea = document.getElementById("lkp-print-area");
 
-      const imagesHtml = (order.design_images && order.design_images.length > 0)
+      const imagesHtml = (Array.isArray(order.design_images) && order.design_images.length > 0)
         ? `<div class="grid ${order.design_images.length > 1 ? 'grid-cols-2' : 'grid-cols-1'} gap-3 my-3">
              ${order.design_images.map((img, idx) => `
                <div class="border border-slate-300 rounded-lg p-1.5 bg-slate-50/40 flex flex-col items-center">
-                 <img src="${escapeHtml(img)}" onclick='openImageZoom(${JSON.stringify(order.design_images)}, ${idx}, ${JSON.stringify("LKP #" + order.queue_number + " - " + order.customer_name)})' class="max-h-52 w-auto object-contain cursor-zoom-in">
+                 <img src="${escapeHtml(img)}" data-zoom-order-id="${escapeHtml(order.id)}" data-zoom-index="${idx}" data-zoom-prefix="LKP " class="max-h-52 w-auto object-contain cursor-zoom-in">
                  <span class="text-[9px] text-slate-400 mt-1">Lampiran Desain #${idx + 1}</span>
                </div>
              `).join('')}
@@ -3019,7 +2989,6 @@
 
           ${order.notes ? `<div class="my-3 p-2.5 border-2 border-slate-900 bg-amber-50/60 text-xs"><strong>CATATAN KHUSUS PRODUKSI:</strong> ${escapeHtml(order.notes)}</div>` : ''}
 
-          <!-- KOLOM KONTROL & PARAF PER DIVISI -->
           <div class="mt-3 pt-2 border-t border-slate-300">
             <p class="text-[11px] font-bold mb-1.5">CHECKLIST SERAH TERIMA ANTAR DIVISI (JATAH RATA 3 HARI KERJA / DIVISI):</p>
             <table class="w-full text-center text-[11px] border-collapse border border-slate-900">
